@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Miabé Colis - Envoi de colis France ⇄ Togo</title>
+  <meta name="description" content="Miabé Colis : envoi de colis entre la France et le Togo. Tarifs, prochains départs, point de retrait à Lomé et contact WhatsApp." />
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#" class="logo" aria-label="Miabé Colis, accueil">
+        <img src="/img/favicon.svg" alt="" width="34" height="34" />
+        <span data-bind="brand.name">Miabé Colis</span>
+      </a>
+      <nav class="nav" id="nav">
+        <a href="#tarifs">Tarifs</a>
+        <a href="#departs">Départs</a>
+        <a href="#agence">L'agence</a>
+        <a href="#retrait">Retrait à Lomé</a>
+        <a href="#avis">Avis</a>
+        <a href="#reglement">Règlement</a>
+      </nav>
+      <a class="btn btn-primary btn-sm js-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow">Paris ⇄ Lomé · Par avion</p>
+          <h1 data-bind="brand.slogan">Vos colis entre Paris et Lomé, par avion.</h1>
+          <p class="lead">Une équipe à Paris et une à Lomé suivent votre colis, du dépôt jusqu'au retrait.</p>
+
+          <div class="direction" role="radiogroup" aria-label="D'où envoyez-vous ?">
+            <p class="direction-label">D'où envoyez-vous votre colis ?</p>
+            <div class="seg">
+              <button class="seg-btn" role="radio" data-direction="fr-tg">🇫🇷 Depuis la France</button>
+              <button class="seg-btn" role="radio" data-direction="tg-fr">🇹🇬 Depuis le Togo</button>
+            </div>
+          </div>
+
+          <div class="contact-card">
+            <div>
+              <p class="contact-card-title">Votre contact <span class="js-team-label">en France</span></p>
+              <p class="contact-card-phone js-phone-text">-</p>
+              <p class="contact-card-hours js-hours-text"></p>
+            </div>
+            <div class="contact-card-actions">
+              <a class="btn btn-whatsapp js-wa" href="#" target="_blank" rel="noopener">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg>
+                WhatsApp
+              </a>
+              <a class="btn btn-ghost js-tel" href="#">Appeler</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="route-card">
+            <div class="route-city">
+              <span class="route-flag">🇫🇷</span>
+              <strong class="js-from-city">Paris</strong>
+              <small>Dépôt</small>
+            </div>
+            <div class="route-line">
+              <svg viewBox="0 0 24 24" class="route-plane"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5Z"/></svg>
+            </div>
+            <div class="route-city">
+              <span class="route-flag">🇹🇬</span>
+              <strong class="js-to-city">Lomé</strong>
+              <small>Retrait</small>
+            </div>
+          </div>
+          <div class="hero-badges">
+            <div class="badge"><strong>2</strong><span>équipes, à Paris et à Lomé</span></div>
+            <div class="badge js-rating-badge" hidden><strong class="js-rating-avg">-</strong><span>note moyenne des clients</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ÉTAPES -->
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Comment ça marche</h2>
+        <ol class="steps" id="steps"></ol>
+      </div>
+    </section>
+
+    <!-- TARIFS -->
+    <section class="section section-alt" id="tarifs">
+      <div class="container">
+        <h2 class="section-title">Nos tarifs</h2>
+        <p class="section-sub">Pour un devis selon le poids et le contenu, contactez-nous.</p>
+        <div class="cards" id="tarifsList"></div>
+      </div>
+    </section>
+
+    <!-- DÉPARTS -->
+    <section class="section" id="departs">
+      <div class="container">
+        <h2 class="section-title">Prochains départs</h2>
+        <div class="departures" id="departuresList"></div>
+      </div>
+    </section>
+
+    <!-- VIDÉO AGENCE -->
+    <section class="section section-dark" id="agence">
+      <div class="container video-grid">
+        <div>
+          <p class="eyebrow eyebrow-light">Notre agence</p>
+          <h2 class="section-title light" data-bind="video.title">Découvrez notre agence</h2>
+          <p class="light-muted" data-bind="video.caption"></p>
+          <div class="social-row">
+            <a class="social js-instagram" href="#" target="_blank" rel="noopener" hidden>
+              <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>
+              Instagram
+            </a>
+            <a class="social js-tiktok" href="#" target="_blank" rel="noopener" hidden>
+              <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path fill="currentColor" d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.8 5.8 0 1 0 5 5.7V9.1a7.4 7.4 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.3-1.6Z"/></svg>
+              TikTok
+            </a>
+          </div>
+        </div>
+        <div class="video-frame" id="videoFrame"></div>
+      </div>
+    </section>
+
+    <!-- RETRAIT LOMÉ -->
+    <section class="section" id="retrait">
+      <div class="container pickup-grid">
+        <div>
+          <h2 class="section-title" data-bind="pickup.title">Point de retrait à Lomé</h2>
+          <ul class="info-list">
+            <li><span class="info-k">Adresse</span><span data-bind="pickup.address"></span></li>
+            <li><span class="info-k">Horaires</span><span data-bind="pickup.hours"></span></li>
+          </ul>
+          <p class="muted" data-bind="pickup.details"></p>
+          <a class="btn btn-primary" id="directionsBtn" href="#" target="_blank" rel="noopener">Itinéraire Google Maps</a>
+        </div>
+        <div class="map-frame">
+          <iframe id="mapFrame" title="Carte du point de retrait à Lomé" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- AVIS -->
+    <section class="section section-alt" id="avis">
+      <div class="container">
+        <div class="reviews-head">
+          <div>
+            <h2 class="section-title">Avis de nos clients</h2>
+            <p class="section-sub js-rating-summary"></p>
+          </div>
+          <button class="btn btn-ghost" id="openReviewForm">Laisser un avis</button>
+        </div>
+        <div class="reviews" id="reviewsList"></div>
+
+        <form class="review-form" id="reviewForm" hidden>
+          <h3>Votre avis</h3>
+          <label>Prénom<input name="name" required maxlength="60" /></label>
+          <fieldset class="stars-input">
+            <legend>Note</legend>
+            <div class="stars-pick" id="starsPick"></div>
+          </fieldset>
+          <label>Commentaire<textarea name="text" required maxlength="1000" rows="4"></textarea></label>
+          <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <button class="btn btn-primary" type="submit">Envoyer mon avis</button>
+          <p class="form-note" id="reviewNote"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- RÈGLEMENT -->
+    <section class="section" id="reglement">
+      <div class="container narrow">
+        <h2 class="section-title">Règlement & conditions</h2>
+        <div class="rules" id="rulesList"></div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="section section-alt" id="contact">
+      <div class="container">
+        <h2 class="section-title">Nous contacter</h2>
+        <p class="section-sub">Envoi depuis la France : contactez l'équipe France. Envoi depuis le Togo : contactez l'équipe Togo.</p>
+        <div class="cards cards-2" id="contactCards"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong data-bind="brand.name">Miabé Colis</strong>
+        <p class="footer-muted">Envoi de colis France ⇄ Togo</p>
+      </div>
+      <div class="footer-links">
+        <a class="js-email" href="#"></a>
+        <a class="js-instagram" href="#" target="_blank" rel="noopener" hidden>Instagram</a>
+        <a class="js-tiktok" href="#" target="_blank" rel="noopener" hidden>TikTok</a>
+        <a href="#reglement">Règlement</a>
+      </div>
+      <p class="footer-muted">© <span id="year"></span> <span data-bind="brand.name">Miabé Colis</span></p>
+    </div>
+  </footer>
+
+  <!-- CHATBOT -->
+  <button class="chat-toggle" id="chatToggle" aria-label="Ouvrir le chat" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2Z"/></svg>
+    <span>Une question ?</span>
+  </button>
+  <section class="chat" id="chat" hidden aria-label="Assistant Miabé Colis">
+    <header class="chat-head">
+      <div>
+        <strong>Assistant Miabé Colis</strong>
+        <small>Réponse par e-mail ou WhatsApp</small>
+      </div>
+      <button class="chat-close" id="chatClose" aria-label="Fermer le chat">×</button>
+    </header>
+    <div class="chat-body" id="chatBody" aria-live="polite"></div>
+    <form class="chat-input" id="chatInput">
+      <input type="text" placeholder="Écrivez votre question…" aria-label="Votre question" maxlength="500" />
+      <button type="submit" aria-label="Envoyer">➤</button>
+    </form>
+  </section>
+
+  <script src="/js/site.js"></script>
+  <script src="/js/chat.js"></script>
+</body>
+</html>

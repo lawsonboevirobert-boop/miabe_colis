@@ -1,1 +1,100 @@
-# miabe_colis
+# Miabé Colis
+
+Site d'envoi de colis entre Paris et Lomé, par avion.
+
+Le site public présente les tarifs, les prochains départs, la vidéo de l'agence, le point de retrait à Lomé (carte et itinéraire), les avis clients, le règlement et les liens Instagram et TikTok.
+
+Le client indique d'où il envoie son colis. Depuis la France, le site lui donne le numéro de l'équipe France ; depuis le Togo, celui de l'équipe Togo.
+
+Le chatbot répond aux questions fréquentes (tarifs, départs, retrait, règlement). Pour le reste, il transmet la demande par e-mail à l'équipe et envoie un accusé de réception au client.
+
+Le dashboard (`/admin`) sert à modifier les contenus, valider les avis et lire les messages du chatbot.
+
+## Lancer le site sur votre ordinateur
+
+Il faut [Node.js](https://nodejs.org) 20 ou plus.
+
+```powershell
+npm install
+copy .env.example .env
+```
+
+Ouvrez `.env`, choisissez un `ADMIN_PASSWORD`, puis :
+
+```powershell
+npm start
+```
+
+Site : http://localhost:3000. Dashboard : http://localhost:3000/admin.
+
+En local, les données sont enregistrées dans `data/site-data.json`.
+
+## Mettre en ligne sur Render
+
+### 1. La base de données (MongoDB Atlas, gratuit)
+
+Sur l'offre gratuite de Render, le serveur redémarre souvent et efface ses fichiers. Les modifications du dashboard doivent donc être enregistrées dans une base de données externe.
+
+1. Créez un compte sur https://www.mongodb.com/atlas et un cluster gratuit **M0**.
+2. Dans « Database Access », créez un utilisateur avec un mot de passe.
+3. Dans « Network Access », autorisez `0.0.0.0/0` (Render n'a pas d'adresse IP fixe sur l'offre gratuite).
+4. « Connect » → « Drivers » : copiez l'adresse `mongodb+srv://...`. C'est votre `MONGODB_URI`.
+
+### 2. Les e-mails du chatbot (Brevo, gratuit)
+
+1. Créez l'adresse e-mail Miabé Colis (voir plus bas).
+2. Créez un compte sur https://www.brevo.com.
+3. « Senders, Domains & Dedicated IPs » → ajoutez votre adresse Miabé Colis comme expéditeur et validez-la.
+4. « SMTP & API » → « API Keys » → créez une clé. C'est votre `BREVO_API_KEY`.
+
+### 3. Le déploiement
+
+1. Mettez ce dossier sur un dépôt GitHub (sans le fichier `.env`, déjà exclu par `.gitignore`).
+2. Sur https://render.com : « New » → « Blueprint » → choisissez le dépôt. Render lit `render.yaml`.
+3. Renseignez les variables demandées :
+
+| Variable | Valeur |
+|---|---|
+| `ADMIN_PASSWORD` | mot de passe du dashboard |
+| `MONGODB_URI` | adresse MongoDB Atlas |
+| `BREVO_API_KEY` | clé API Brevo |
+| `MAIL_FROM` | adresse e-mail Miabé Colis (expéditeur validé dans Brevo) |
+| `MAIL_TO` | adresse qui reçoit les messages des clients (peut être la même) |
+
+4. Après le déploiement, ouvrez `https://<votre-service>.onrender.com/admin`, puis l'onglet « E-mails » → « Envoyer un e-mail de test ».
+
+Pour utiliser votre propre nom de domaine (ex. `miabecolis.com`), ajoutez-le dans Render : « Settings » → « Custom Domains ».
+
+Sur l'offre gratuite, le site se met en veille après 15 minutes sans visite : la première visite suivante prend environ une minute. L'offre payante « Starter » évite cette attente.
+
+## Créer l'adresse e-mail Miabé Colis
+
+- Rapide et gratuit : une adresse Gmail, par exemple `miabecolis@gmail.com` (si elle est libre).
+- Plus professionnel : une adresse sur votre domaine, par exemple `contact@miabecolis.com`, avec Zoho Mail (offre gratuite), Google Workspace ou l'hébergeur du domaine. Avec un domaine, validez-le aussi dans Brevo pour que les e-mails n'arrivent pas en spam.
+
+Pensez ensuite à mettre l'adresse dans le dashboard (onglet « Général ») et dans `MAIL_FROM` / `MAIL_TO`.
+
+## Ce qu'il reste à compléter dans le dashboard
+
+Les numéros de téléphone, l'adresse de Lomé (en face du CEG Tokoin Wuiti) et le tarif avion (10 €/kg) viennent de l'affiche Miabé Colis. Il manque encore :
+
+- l'adresse du point de dépôt en France ;
+- les vrais horaires d'ouverture, en France et à Lomé ;
+- la position GPS exacte du point de retrait à Lomé ;
+- les prochaines dates de départ ;
+- le lien de la vidéo de l'agence ;
+- les liens exacts des comptes Instagram et TikTok ;
+- le règlement, à relire : c'est un modèle de départ.
+
+## Organisation des fichiers
+
+```
+server.js              serveur et API
+lib/store.js           enregistrement des données (MongoDB ou fichier local)
+lib/mailer.js          envoi des e-mails (Brevo ou SMTP)
+data/default-data.json contenu de départ
+public/                site public (HTML, CSS, JS)
+public/admin/          dashboard
+render.yaml            configuration Render
+.env.example           modèle des clés et réglages
+```

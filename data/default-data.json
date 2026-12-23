@@ -1,0 +1,64 @@
+{
+  "brand": {
+    "name": "Miabé Colis",
+    "slogan": "Vos colis entre Paris et Lomé, par avion.",
+    "email": "contact@miabecolis.com"
+  },
+  "contacts": {
+    "france": {
+      "label": "France",
+      "phone": "+33 6 29 52 15 29",
+      "address": "Adresse du point de dépôt en France (à compléter)",
+      "hours": "Lun - Sam : 9h - 19h"
+    },
+    "togo": {
+      "label": "Togo",
+      "phone": "+228 92 48 60 20",
+      "phone2": "+228 92 98 58 99",
+      "address": "En face du CEG Tokoin Wuiti, Lomé",
+      "hours": "Lun - Sam : 8h - 18h"
+    }
+  },
+  "social": {
+    "instagram": "https://www.instagram.com/miabecolis",
+    "tiktok": "https://www.tiktok.com/@miabecolis"
+  },
+  "pickup": {
+    "title": "Point de retrait à Lomé",
+    "address": "En face du CEG Tokoin Wuiti, Lomé, Togo",
+    "mapQuery": "CEG Tokoin Wuiti, Lomé, Togo",
+    "hours": "Lun - Sam : 8h - 18h",
+    "details": "Munissez-vous d'une pièce d'identité et de votre numéro de colis pour le retrait."
+  },
+  "video": {
+    "title": "Découvrez notre agence",
+    "url": "",
+    "caption": "Notre équipe est à Paris et à Lomé."
+  },
+  "tarifs": [
+    { "label": "Colis par avion", "price": "10 €", "unit": "par kg", "note": "Paris ⇄ Lomé, dans les deux sens" }
+  ],
+  "departures": [],
+  "steps": [
+    { "title": "Contactez-nous", "text": "Écrivez-nous sur WhatsApp ou via le chat pour réserver votre envoi." },
+    { "title": "Déposez votre colis", "text": "Déposez votre colis à notre point de dépôt avant la date limite." },
+    { "title": "Suivi de l'envoi", "text": "Nous vous donnons des nouvelles de votre colis pendant le trajet." },
+    { "title": "Retrait", "text": "Récupérez votre colis à notre point de retrait, pièce d'identité en main." }
+  ],
+  "rules": [
+    { "title": "Objets interdits", "text": "Produits inflammables, armes, stupéfiants, argent liquide, produits périssables non emballés et tout article interdit par la réglementation douanière ne sont pas acceptés." },
+    { "title": "Emballage", "text": "Les colis doivent être solidement emballés et fermés. Miabé Colis peut refuser un colis mal emballé." },
+    { "title": "Contrôle des colis", "text": "Les colis peuvent être ouverts pour contrôle en présence du client avant l'envoi." },
+    { "title": "Paiement", "text": "Le paiement s'effectue au dépôt du colis. Les modalités sont précisées lors de la réservation." },
+    { "title": "Retrait", "text": "Les colis doivent être retirés dans un délai de 15 jours après leur arrivée. Une pièce d'identité est demandée." },
+    { "title": "Responsabilité", "text": "En cas de perte ou de dommage, la responsabilité de Miabé Colis est limitée selon les conditions communiquées lors du dépôt." }
+  ],
+  "faq": [
+    { "question": "Quels sont vos tarifs ?", "keywords": "prix, tarif, tarifs, combien, coût, cout, kilo, kg", "answer": "Nos tarifs sont affichés dans la section Tarifs du site. Pour un devis précis, laissez-nous un message ou écrivez-nous sur WhatsApp." },
+    { "question": "Quels sont les délais ?", "keywords": "délai, delai, temps, durée, duree, combien de temps, arrive", "answer": "Le délai dépend de la date du prochain départ. Consultez les prochains départs ou demandez-nous directement." },
+    { "question": "Où récupérer mon colis à Lomé ?", "keywords": "retrait, récupérer, recuperer, adresse, lomé, lome, où, ou se trouve, agence, tokoin, wuiti, ceg", "answer": "Notre point de retrait est en face du CEG Tokoin Wuiti, à Lomé. La section « Point de retrait » du site donne la carte et l'itinéraire." },
+    { "question": "Qu'est-ce qui est interdit ?", "keywords": "interdit, interdits, autorisé, autorise, règlement, reglement, conditions", "answer": "Consultez notre règlement sur le site : les produits dangereux, l'argent liquide et les articles interdits par la douane ne sont pas acceptés." }
+  ],
+  "reviews": [],
+  "messages": []
+}

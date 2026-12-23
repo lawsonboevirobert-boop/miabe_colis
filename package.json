@@ -1,0 +1,21 @@
+{
+  "name": "miabe-colis",
+  "version": "1.0.0",
+  "description": "Site d'envoi de colis France - Togo : site public, chatbot e-mail et dashboard d'administration.",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "mongodb": "^6.12.0",
+    "nodemailer": "^6.9.16"
+  }
+}
