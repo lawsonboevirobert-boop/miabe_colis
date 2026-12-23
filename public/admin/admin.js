@@ -22,8 +22,8 @@
       id: 'general', label: 'Général', type: 'form',
       groups: [
         { title: 'Marque', fields: [['brand.name', 'Nom du site'], ['brand.slogan', 'Titre principal (accueil)'], ['brand.email', 'E-mail affiché sur le site']] },
-        { title: 'Équipe France', help: 'Contact proposé aux clients qui envoient depuis la France (Paris → Lomé).', fields: [['contacts.france.phone', 'Téléphone / WhatsApp (format international, ex : +33 6 12 34 56 78)'], ['contacts.france.phone2', 'Deuxième numéro (facultatif)'], ['contacts.france.address', 'Adresse du point de dépôt'], ['contacts.france.hours', 'Horaires']] },
-        { title: 'Équipe Togo', help: 'Contact proposé aux clients qui envoient depuis le Togo (Lomé → Paris).', fields: [['contacts.togo.phone', 'Téléphone / WhatsApp (format international, ex : +228 90 12 34 56)'], ['contacts.togo.phone2', 'Deuxième numéro (facultatif)'], ['contacts.togo.address', 'Adresse de l\'agence'], ['contacts.togo.hours', 'Horaires']] },
+        { title: 'Équipe France', help: 'Collaborateurs proposés aux clients qui envoient depuis la France (Paris → Lomé). Ils reçoivent un SMS à chaque message du chat.', fields: [['contacts.france.name', 'Nom du collaborateur (ex : M. Serge)'], ['contacts.france.phone', 'Téléphone / WhatsApp (format international, ex : +33 6 12 34 56 78)'], ['contacts.france.name2', 'Deuxième collaborateur (facultatif)'], ['contacts.france.phone2', 'Numéro du deuxième collaborateur'], ['contacts.france.address', 'Adresse du point de dépôt'], ['contacts.france.hours', 'Horaires']] },
+        { title: 'Équipe Togo', help: 'Collaborateurs proposés aux clients qui envoient depuis le Togo (Lomé → Paris). Ils reçoivent un SMS à chaque message du chat.', fields: [['contacts.togo.name', 'Nom du collaborateur (ex : M. Spero)'], ['contacts.togo.phone', 'Téléphone / WhatsApp (format international, ex : +228 90 12 34 56)'], ['contacts.togo.name2', 'Deuxième collaborateur (facultatif)'], ['contacts.togo.phone2', 'Numéro du deuxième collaborateur'], ['contacts.togo.address', 'Adresse de l\'agence'], ['contacts.togo.hours', 'Horaires']] },
         { title: 'Réseaux sociaux', help: 'Laissez vide pour masquer le bouton.', fields: [['social.instagram', 'Lien Instagram'], ['social.tiktok', 'Lien TikTok']] },
       ],
     },
@@ -329,20 +329,23 @@
     return state.messages
       .map((m) => {
         const route = m.direction === 'tg-fr' ? 'Togo → France' : 'France → Togo';
-        const reply = `mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent('Re : votre demande Miabé Colis')}`;
+        const reply = m.email
+          ? `mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent('Re : votre demande Miabé Colis')}`
+          : `https://wa.me/${digits(m.phone)}`;
         return `<article class="item">
           <div class="item-head">
             <strong>${esc(m.name)}</strong>
             <span class="status ${m.emailed ? 'ok' : 'ko'}">${m.emailed ? 'E-mail envoyé' : 'E-mail non envoyé'}</span>
+            ${m.phone ? `<span class="status ${m.texted ? 'ok' : 'ko'}">${m.texted ? 'SMS envoyé' : 'SMS non envoyé'}</span>` : ''}
           </div>
           <div class="item-meta">
             <span>${fmtDate(m.date)}</span><span>${esc(route)}</span>
-            <a href="${reply}">${esc(m.email)}</a>
+            ${m.email ? `<a href="${reply}">${esc(m.email)}</a>` : ''}
             ${m.phone ? `<a href="https://wa.me/${digits(m.phone)}" target="_blank" rel="noopener">${esc(m.phone)}</a>` : ''}
           </div>
           <p>${esc(m.message)}</p>
           <div class="row-actions">
-            <a class="icon-btn" href="${reply}">Répondre</a>
+            <a class="icon-btn" href="${reply}" ${m.email ? '' : 'target="_blank" rel="noopener"'}>Répondre</a>
             <button class="icon-btn danger" data-del-message="${m.id}">Supprimer</button>
           </div>
         </article>`;
@@ -362,6 +365,13 @@
         </dl>
         <p class="help">Ces réglages se font dans les variables d'environnement (fichier <code>.env</code> en local, onglet « Environment » sur Render) : <code>BREVO_API_KEY</code>, <code>MAIL_FROM</code>, <code>MAIL_TO</code>.</p>
         <div><button class="btn btn-primary btn-sm" data-test-email ${m.provider === 'none' ? 'disabled' : ''}>Envoyer un e-mail de test</button></div>
+      </section>
+      <section class="box">
+        <h2>Envoi des SMS du chatbot</h2>
+        <dl class="kv">
+          <dt>Service</dt><dd><span class="status ${state.sms?.enabled ? 'ok' : 'ko'}">${state.sms?.enabled ? 'Brevo (SMS)' : 'Non configuré'}</span></dd>
+        </dl>
+        <p class="help">À chaque message du chat, les collaborateurs du pays de départ (onglet « Général ») reçoivent un SMS. Le client reçoit aussi un SMS avec leur nom et leur numéro s'il a laissé son téléphone. Réglages : <code>BREVO_API_KEY</code>, <code>SMS_SENDER</code>, <code>SMS_DAILY_LIMIT</code>.</p>
       </section>`;
   }
 

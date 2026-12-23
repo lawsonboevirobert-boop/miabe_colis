@@ -24,3 +24,5 @@ services:
         sync: false
       - key: MAIL_TO
         sync: false
+      - key: SMS_SENDER
+        sync: false

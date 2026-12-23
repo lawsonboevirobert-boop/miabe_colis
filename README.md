@@ -6,7 +6,7 @@ Le site public présente les tarifs, les prochains départs, la vidéo de l'agen
 
 Le client indique d'où il envoie son colis. Depuis la France, le site lui donne le numéro de l'équipe France ; depuis le Togo, celui de l'équipe Togo.
 
-Le chatbot répond aux questions fréquentes (tarifs, départs, retrait, règlement). Pour le reste, il transmet la demande par e-mail à l'équipe et envoie un accusé de réception au client.
+Le chatbot demande d'abord d'où part le colis, puis donne le nom et le numéro du bon collaborateur : M. Serge pour un envoi depuis la France, M. Spero ou M. Steeve depuis le Togo. Il répond aux questions fréquentes (tarifs, départs, retrait, règlement). Quand le client laisse un message, les collaborateurs du pays de départ le reçoivent par SMS, l'équipe par e-mail, et le client reçoit une confirmation par SMS ou par e-mail avec le numéro de son collaborateur. Les noms et numéros se changent dans le dashboard, onglet « Général ».
 
 Le dashboard (`/admin`) sert à modifier les contenus, valider les avis et lire les messages du chatbot.
 
@@ -47,7 +47,15 @@ Sur l'offre gratuite de Render, le serveur redémarre souvent et efface ses fich
 3. « Senders, Domains & Dedicated IPs » → ajoutez votre adresse Miabé Colis comme expéditeur et validez-la.
 4. « SMTP & API » → « API Keys » → créez une clé. C'est votre `BREVO_API_KEY`.
 
-### 3. Le déploiement
+### 3. Les SMS du chatbot (Brevo, payant)
+
+1. Dans Brevo, achetez des crédits SMS (onglet « SMS »). Chaque SMS est facturé, vers la France comme vers le Togo.
+2. Choisissez le nom d'expéditeur qui s'affichera sur le téléphone, par exemple `MiabeColis` (11 lettres ou chiffres au plus). C'est votre `SMS_SENDER`.
+3. Ajoutez `SMS_SENDER` dans les variables de Render. Sans lui, aucun SMS ne part.
+
+Les SMS aux clients ne partent que vers des numéros français (+33) ou togolais (+228), et `SMS_DAILY_LIMIT` (50 par défaut) plafonne le nombre de SMS par jour.
+
+### 4. Le déploiement
 
 1. Mettez ce dossier sur un dépôt GitHub (sans le fichier `.env`, déjà exclu par `.gitignore`).
 2. Sur https://render.com : « New » → « Blueprint » → choisissez le dépôt. Render lit `render.yaml`.
@@ -60,6 +68,7 @@ Sur l'offre gratuite de Render, le serveur redémarre souvent et efface ses fich
 | `BREVO_API_KEY` | clé API Brevo |
 | `MAIL_FROM` | adresse e-mail Miabé Colis (expéditeur validé dans Brevo) |
 | `MAIL_TO` | adresse qui reçoit les messages des clients (peut être la même) |
+| `SMS_SENDER` | nom d'expéditeur des SMS, ex. `MiabeColis` (laisser vide pour couper les SMS) |
 
 4. Après le déploiement, ouvrez `https://<votre-service>.onrender.com/admin`, puis l'onglet « E-mails » → « Envoyer un e-mail de test ».
 
@@ -78,6 +87,7 @@ Pensez ensuite à mettre l'adresse dans le dashboard (onglet « Général ») et
 
 Les numéros de téléphone, l'adresse de Lomé (en face du CEG Tokoin Wuiti) et le tarif avion (10 €/kg) viennent de l'affiche Miabé Colis. Il manque encore :
 
+- les numéros définitifs des collaborateurs (ceux de M. Serge, M. Spero et M. Steeve sont provisoires) ;
 - l'adresse du point de dépôt en France ;
 - les vrais horaires d'ouverture, en France et à Lomé ;
 - la position GPS exacte du point de retrait à Lomé ;
@@ -92,6 +102,7 @@ Les numéros de téléphone, l'adresse de Lomé (en face du CEG Tokoin Wuiti) et
 server.js              serveur et API
 lib/store.js           enregistrement des données (MongoDB ou fichier local)
 lib/mailer.js          envoi des e-mails (Brevo ou SMTP)
+lib/sms.js             envoi des SMS (Brevo)
 data/default-data.json contenu de départ
 public/                site public (HTML, CSS, JS)
 public/admin/          dashboard

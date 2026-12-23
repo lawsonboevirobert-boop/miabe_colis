@@ -7,14 +7,17 @@
   "contacts": {
     "france": {
       "label": "France",
+      "name": "M. Serge",
       "phone": "+33 6 29 52 15 29",
       "address": "Adresse du point de dépôt en France (à compléter)",
       "hours": "Lun - Sam : 9h - 19h"
     },
     "togo": {
       "label": "Togo",
-      "phone": "+228 92 48 60 20",
-      "phone2": "+228 92 98 58 99",
+      "name": "M. Spero",
+      "phone": "+228 92 98 58 99",
+      "name2": "M. Steeve",
+      "phone2": "+228 92 48 60 20",
       "address": "En face du CEG Tokoin Wuiti, Lomé",
       "hours": "Lun - Sam : 8h - 18h"
     }

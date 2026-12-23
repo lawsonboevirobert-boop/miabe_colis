@@ -5,6 +5,7 @@ const express = require('express');
 const { rateLimit } = require('express-rate-limit');
 const store = require('./lib/store');
 const mailer = require('./lib/mailer');
+const sms = require('./lib/sms');
 
 const app = express();
 app.set('trust proxy', 1);
@@ -28,6 +29,16 @@ const esc = (s) =>
 const clean = (s, max = 2000) => String(s ?? '').trim().slice(0, max);
 const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 const newId = () => crypto.randomUUID();
+
+// Collaborateurs à contacter selon le pays de départ (nom + numéro).
+function people(contact) {
+  return [
+    { name: contact.name, phone: contact.phone },
+    { name: contact.name2, phone: contact.phone2 },
+  ].filter((x) => x.phone);
+}
+
+const who = (list) => list.map((x) => `${x.name ? x.name + ' au ' : ''}${x.phone}`).join(' ou à ');
 
 const DIRECTIONS = {
   'fr-tg': 'France → Togo',
@@ -93,7 +104,9 @@ app.get('/healthz', (req, res) => res.json({ ok: true }));
 
 app.get('/api/site', (req, res) => res.json(publicData()));
 
-// Message envoyé depuis le chatbot : enregistré + e-mail à l'équipe + accusé de réception au client.
+// Message envoyé depuis le chatbot : enregistré, puis transmis par e-mail et par SMS
+// aux collaborateurs du pays de départ. Le client reçoit une confirmation
+// (par e-mail et/ou SMS) avec le nom et le numéro de son interlocuteur.
 app.post('/api/contact', formLimiter, async (req, res) => {
   const body = req.body || {};
   if (body.website) return res.json({ ok: true }); // champ piège anti-robots
@@ -106,50 +119,82 @@ app.post('/api/contact', formLimiter, async (req, res) => {
     message: clean(body.message, 3000),
     date: new Date().toISOString(),
     emailed: false,
+    texted: false,
   };
-  if (!msg.name || !isEmail(msg.email) || msg.message.length < 3) {
-    return res.status(400).json({ error: 'Merci d\'indiquer votre nom, un e-mail valide et votre message.' });
+  const hasEmail = isEmail(msg.email);
+  const hasPhone = Boolean(sms.normalize(msg.phone, msg.direction));
+  if (!msg.name || (!hasEmail && !hasPhone) || msg.message.length < 3 || (msg.email && !hasEmail)) {
+    return res.status(400).json({ error: 'Merci d\'indiquer votre nom, votre message et un e-mail ou un numéro de téléphone valide.' });
   }
 
   const d = store.get();
   const contact = msg.direction === 'tg-fr' ? d.contacts.togo : d.contacts.france;
+  const team = people(contact);
   const route = DIRECTIONS[msg.direction];
 
+  // 1) E-mail à l'équipe, puis accusé de réception au client.
   let emailed = false;
   try {
-    const team = mailer.teamEmail();
-    if (team) {
+    const teamEmail = mailer.teamEmail();
+    if (teamEmail) {
       await mailer.send({
-        to: team,
-        replyTo: msg.email,
+        to: teamEmail,
+        replyTo: hasEmail ? msg.email : undefined,
         subject: `Nouveau message (${route}) - ${msg.name}`,
-        text: `Nom : ${msg.name}\nE-mail : ${msg.email}\nTéléphone : ${msg.phone || '-'}\nTrajet : ${route}\n\n${msg.message}`,
+        text: `Nom : ${msg.name}\nE-mail : ${msg.email || '-'}\nTéléphone : ${msg.phone || '-'}\nTrajet : ${route}\n\n${msg.message}`,
         html: `<h2>Nouveau message depuis le site</h2>
-          <p><b>Nom :</b> ${esc(msg.name)}<br><b>E-mail :</b> ${esc(msg.email)}<br><b>Téléphone :</b> ${esc(msg.phone || '-')}<br><b>Trajet :</b> ${esc(route)}</p>
+          <p><b>Nom :</b> ${esc(msg.name)}<br><b>E-mail :</b> ${esc(msg.email || '-')}<br><b>Téléphone :</b> ${esc(msg.phone || '-')}<br><b>Trajet :</b> ${esc(route)}</p>
           <p style="white-space:pre-wrap">${esc(msg.message)}</p>`,
       });
     }
-    await mailer.send({
-      to: msg.email,
-      subject: `${d.brand.name} - nous avons bien reçu votre message`,
-      text: `Bonjour ${msg.name},\n\nMerci pour votre message, notre équipe vous répond au plus vite.\n\nPour un envoi ${route}, vous pouvez aussi nous joindre au ${contact.phone} (appel ou WhatsApp).\n\nVotre message :\n${msg.message}\n\nL'équipe ${d.brand.name}`,
-      html: `<p>Bonjour ${esc(msg.name)},</p>
-        <p>Merci pour votre message, notre équipe vous répond au plus vite.</p>
-        <p>Pour un envoi <b>${esc(route)}</b>, vous pouvez aussi nous joindre au <b>${esc(contact.phone)}</b> (appel ou WhatsApp).</p>
-        <p style="color:#555">Votre message :<br><span style="white-space:pre-wrap">${esc(msg.message)}</span></p>
-        <p>L'équipe ${esc(d.brand.name)}</p>`,
-    });
-    emailed = mailer.provider() !== 'none';
+    if (hasEmail) {
+      await mailer.send({
+        to: msg.email,
+        subject: `${d.brand.name} - nous avons bien reçu votre message`,
+        text: `Bonjour ${msg.name},\n\nMerci pour votre message, nous vous répondons au plus vite.\n\nPour un envoi ${route}, vous pouvez aussi écrire à ${who(team)} (appel, SMS ou WhatsApp).\n\nVotre message :\n${msg.message}\n\nL'équipe ${d.brand.name}`,
+        html: `<p>Bonjour ${esc(msg.name)},</p>
+          <p>Merci pour votre message, nous vous répondons au plus vite.</p>
+          <p>Pour un envoi <b>${esc(route)}</b>, vous pouvez aussi écrire à <b>${esc(who(team))}</b> (appel, SMS ou WhatsApp).</p>
+          <p style="color:#555">Votre message :<br><span style="white-space:pre-wrap">${esc(msg.message)}</span></p>
+          <p>L'équipe ${esc(d.brand.name)}</p>`,
+      });
+      emailed = mailer.provider() !== 'none';
+    }
   } catch (err) {
     console.error('[contact] échec de l\'envoi de l\'e-mail :', err.message);
   }
 
+  // 2) SMS aux collaborateurs du pays de départ.
+  const summary = msg.message.length > 120 ? msg.message.slice(0, 117) + '...' : msg.message;
+  for (const p of team) {
+    try {
+      await sms.send(p.phone, `${d.brand.name} - nouveau client (${route})\n${msg.name}${msg.phone ? ', tel ' + msg.phone : ''}${msg.email ? ', ' + msg.email : ''}\n${summary}`);
+    } catch (err) {
+      console.error(`[contact] échec du SMS à ${p.phone} :`, err.message);
+    }
+  }
+
+  // 3) SMS de confirmation au client, qui le guide vers son collaborateur.
+  let texted = false;
+  if (hasPhone) {
+    try {
+      texted = await sms.send(
+        msg.phone,
+        `${d.brand.name} : merci ${msg.name}, votre demande est bien recue. Pour votre envoi ${route}, ecrivez a ${who(team)} (SMS ou WhatsApp).`,
+        { direction: msg.direction }
+      );
+    } catch (err) {
+      console.error('[contact] échec du SMS au client :', err.message);
+    }
+  }
+
   msg.emailed = emailed;
+  msg.texted = texted;
   await store.update((data) => {
     data.messages.unshift(msg);
     data.messages = data.messages.slice(0, 500);
   });
-  res.json({ ok: true, emailed });
+  res.json({ ok: true, emailed, texted, team });
 });
 
 // Avis client : en attente de validation dans le dashboard.
@@ -185,7 +230,7 @@ app.post('/api/admin/login', loginLimiter, (req, res) => {
 });
 
 app.get('/api/admin/data', requireAdmin, (req, res) => {
-  res.json({ ...store.get(), mail: { provider: mailer.provider(), from: mailer.fromEmail(), to: mailer.teamEmail() } });
+  res.json({ ...store.get(), mail: { provider: mailer.provider(), from: mailer.fromEmail(), to: mailer.teamEmail() }, sms: { enabled: sms.enabled() } });
 });
 
 app.put('/api/admin/data', requireAdmin, async (req, res) => {
@@ -246,6 +291,7 @@ store
   .then(() => {
     if (!ADMIN_PASSWORD) console.warn('[admin] ADMIN_PASSWORD absent : le dashboard est désactivé.');
     console.log(`[e-mail] service : ${mailer.provider()}`);
+    console.log(`[sms] ${sms.enabled() ? 'actif (Brevo)' : 'non configuré : les SMS sont affichés dans la console'}`);
     app.listen(PORT, () => console.log(`Miabé Colis en ligne sur http://localhost:${PORT}`));
   })
   .catch((err) => {

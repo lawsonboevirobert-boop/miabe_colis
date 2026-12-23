@@ -1,5 +1,6 @@
-// Chatbot : répond aux questions fréquentes à partir des données du site
-// et transmet les demandes par e-mail (équipe + accusé de réception au client).
+// Chatbot : répond aux questions fréquentes à partir des données du site,
+// oriente le client vers le collaborateur de son pays de départ
+// et transmet les demandes (e-mail + SMS aux collaborateurs, confirmation au client).
 (function () {
   const $ = (s, el = document) => el.querySelector(s);
   const toggle = $('#chatToggle');
@@ -54,14 +55,32 @@
     scroll();
   }
 
-  function whatsappChip() {
+  const digits = (phone) => String(phone || '').replace(/[^\d]/g, '');
+
+  // Collaborateurs du pays de départ choisi : [{ name, phone }].
+  function people() {
+    const c = M().contact();
+    return [
+      { name: c.name, phone: c.phone },
+      { name: c.name2, phone: c.phone2 },
+    ].filter((x) => x.phone);
+  }
+
+  const who = (list) => list.map((x) => `${x.name ? x.name + ' au ' : ''}${x.phone}`).join(' ou à ');
+
+  // Un bouton WhatsApp par collaborateur.
+  function whatsappChips() {
     const d = M().data;
-    const team = M().direction === 'tg-fr' ? 'Togo' : 'France';
-    return {
-      label: `💬 WhatsApp équipe ${team}`,
+    const text = `Bonjour, je souhaite envoyer un colis ${M().routeLabel(M().direction)} avec ${d.brand.name}.`;
+    return people().map((p) => ({
+      label: `💬 WhatsApp ${p.name || p.phone}`,
       wa: true,
-      href: M().waLink(`Bonjour ${d.brand.name}, je souhaite envoyer un colis ${M().routeLabel(M().direction)}.`),
-    };
+      href: `https://wa.me/${digits(p.phone)}?text=${encodeURIComponent(text)}`,
+    }));
+  }
+
+  function guide() {
+    say(`Pour un envoi ${M().routeLabel(M().direction)}, écrivez directement à ${who(people())}, par SMS ou WhatsApp.`);
   }
 
   function menu() {
@@ -71,7 +90,7 @@
       { label: 'Retrait à Lomé', run: pickup },
       { label: 'Règlement', run: rules },
       { label: '✉️ Laisser un message', run: () => messageForm() },
-      whatsappChip(),
+      ...whatsappChips(),
     ]);
   }
 
@@ -85,8 +104,8 @@
 
   function chooseDirection(dir) {
     M().setDirection(dir);
-    const c = M().contact();
-    say(`Parfait, envoi ${M().routeLabel(dir)}. Votre contact : l'équipe ${c.label} au ${c.phone}.\nQue puis-je faire pour vous ?`);
+    guide();
+    say('Je peux aussi vous renseigner ou transmettre votre demande : vous recevrez une confirmation par SMS ou par e-mail.');
     menu();
   }
 
@@ -94,7 +113,7 @@
     const t = M().data.tarifs;
     say(t.length ? 'Nos tarifs :\n' + t.map((x) => `• ${x.label} : ${x.price} ${x.unit}`).join('\n') : 'Nos tarifs sont donnés sur demande.');
     say('Pour un devis précis, laissez-nous un message ou écrivez-nous sur WhatsApp.');
-    chips([{ label: '✉️ Demander un devis', run: () => messageForm('Bonjour, je souhaite un devis pour ') }, whatsappChip(), { label: 'Autre question', run: menu }]);
+    chips([{ label: '✉️ Demander un devis', run: () => messageForm('Bonjour, je souhaite un devis pour ') }, ...whatsappChips(), { label: 'Autre question', run: menu }]);
   }
 
   function departures() {
@@ -106,7 +125,7 @@
             list.map((x) => `• ${x.date ? fmt.format(new Date(x.date + 'T12:00:00')) : 'date à confirmer'} (${x.mode || 'Avion'})${x.deadline ? ` - dépôt avant le ${fmt.format(new Date(x.deadline + 'T12:00:00'))}` : ''}`).join('\n')
         : 'Les prochaines dates ne sont pas encore publiées. Contactez-nous pour réserver votre place.'
     );
-    chips([{ label: 'Voir tous les départs', href: '#departs' }, whatsappChip(), { label: 'Autre question', run: menu }]);
+    chips([{ label: 'Voir tous les départs', href: '#departs' }, ...whatsappChips(), { label: 'Autre question', run: menu }]);
   }
 
   function pickup() {
@@ -130,10 +149,9 @@
     if (/(tarif|prix|combien|cout|devis|kilo|\bkg\b)/.test(q)) return tarifs();
     if (/(depart|date|prochain|quand)/.test(q)) return departures();
     if (/(retrait|recuperer|lome|adresse|agence|ou etes)/.test(q)) return pickup();
-    if (/(whatsapp|telephone|appeler|numero|contact)/.test(q)) {
-      const c = M().contact();
-      say(`Vous pouvez joindre l'équipe ${c.label} au ${c.phone}${c.phone2 ? ` ou au ${c.phone2}` : ''} (${c.hours}).`);
-      return chips([whatsappChip(), { label: '✉️ Laisser un message', run: () => messageForm() }]);
+    if (/(whatsapp|telephone|appeler|numero|contact|sms|serge|spero|steeve)/.test(q)) {
+      guide();
+      return chips([...whatsappChips(), { label: '✉️ Laisser un message', run: () => messageForm() }]);
     }
 
     let best = null;
@@ -152,18 +170,18 @@
       say(best.answer);
       return chips([{ label: 'Autre question', run: menu }, { label: '✉️ Écrire à l\'équipe', run: () => messageForm() }]);
     }
-    say('Je n\'ai pas la réponse à cette question, mais notre équipe peut vous répondre. Laissez-nous un message, vous recevrez une réponse par e-mail.');
-    chips([{ label: '✉️ Laisser un message', run: () => messageForm() }, whatsappChip()]);
+    say('Je n\'ai pas la réponse à cette question. Laissez-nous un message : votre collaborateur le reçoit par SMS et vous recontacte.');
+    chips([{ label: '✉️ Laisser un message', run: () => messageForm() }, ...whatsappChips()]);
   }
 
   function messageForm(prefill) {
-    say('Laissez vos coordonnées, notre équipe vous répond par e-mail.');
+    say('Laissez votre nom, votre téléphone ou votre e-mail, et votre message.');
     const form = document.createElement('form');
     form.className = 'chat-form';
     form.innerHTML = `
       <input name="name" placeholder="Votre nom" required maxlength="100" autocomplete="name" />
-      <input name="email" type="email" placeholder="Votre e-mail" required maxlength="200" autocomplete="email" />
-      <input name="phone" placeholder="Téléphone / WhatsApp (facultatif)" maxlength="40" autocomplete="tel" />
+      <input name="phone" type="tel" placeholder="Téléphone (ex : +33 6… ou +228 9…)" maxlength="40" autocomplete="tel" />
+      <input name="email" type="email" placeholder="E-mail (facultatif si téléphone)" maxlength="200" autocomplete="email" />
       <textarea name="message" rows="3" placeholder="Votre message" required maxlength="3000"></textarea>
       <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <button class="btn btn-primary" type="submit">Envoyer</button>`;
@@ -175,16 +193,19 @@
       btn.textContent = 'Envoi…';
       const data = Object.fromEntries(new FormData(form));
       data.direction = M().direction;
+      if (!data.phone.trim() && !data.email.trim()) {
+        say('Indiquez au moins un numéro de téléphone ou un e-mail.');
+        btn.disabled = false;
+        btn.textContent = 'Envoyer';
+        return;
+      }
       try {
         const res = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
         const json = await res.json();
         if (!res.ok) throw new Error(json.error);
         form.remove();
-        say(
-          json.emailed
-            ? `Merci ${data.name} ! Votre message est transmis à l'équipe. Un e-mail de confirmation vient de vous être envoyé à ${data.email}.`
-            : `Merci ${data.name} ! Votre message est bien transmis à l'équipe, qui vous répondra à ${data.email}.`
-        );
+        const sent = [json.texted && 'un SMS', json.emailed && 'un e-mail'].filter(Boolean).join(' et ');
+        say(`Merci ${data.name} ! Votre message est transmis à ${who(json.team || people())}.${sent ? ` Vous allez recevoir ${sent} de confirmation.` : ''}`);
         lastQuestion = '';
         chips([{ label: 'Autre question', run: menu }]);
       } catch (err) {
@@ -206,7 +227,7 @@
       started = true;
       await M().ready;
       if (!M().data) return say('Le chat est momentanément indisponible.');
-      say(`Bonjour 👋 Je suis l'assistant ${M().data.brand.name}. Je peux vous renseigner sur nos tarifs, départs et le retrait à Lomé, ou transmettre votre message à l'équipe.`);
+      say(`Bonjour 👋 Je suis l'assistant ${M().data.brand.name}. Je vous indique la bonne personne à contacter selon le pays d'où part votre colis.`);
       askDirection();
     }
     input.querySelector('input').focus();

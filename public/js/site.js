@@ -34,7 +34,7 @@
     const fromTogo = Miabe.direction === 'tg-fr';
     $$('.seg-btn').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.direction === Miabe.direction)));
     $('.js-team-label').textContent = fromTogo ? 'au Togo' : 'en France';
-    $('.js-phone-text').textContent = c.phone;
+    $('.js-phone-text').textContent = c.name ? `${c.name} : ${c.phone}` : c.phone;
     $('.js-hours-text').textContent = c.hours || '';
     const msg = `Bonjour ${d.brand.name}, je souhaite envoyer un colis ${Miabe.routeLabel(Miabe.direction)}.`;
     $$('.js-wa').forEach((a) => (a.href = Miabe.waLink(msg)));
@@ -164,14 +164,21 @@
     const block = (c, dir) => `<article class="card contact-block">
         <span class="tag">${dir === 'fr-tg' ? '🇫🇷 Envoi depuis la France' : '🇹🇬 Envoi depuis le Togo'}</span>
         <h3>Équipe ${esc(c.label)}</h3>
-        <p class="phone">${esc(c.phone)}</p>
-        ${c.phone2 ? `<p class="phone"><a href="tel:+${digits(c.phone2)}">${esc(c.phone2)}</a></p>` : ''}
         <p>${esc(c.address)}</p>
         <p>${esc(c.hours)}</p>
+        ${[
+          { name: c.name, phone: c.phone },
+          { name: c.name2, phone: c.phone2 },
+        ]
+          .filter((p) => p.phone)
+          .map(
+            (p) => `<p class="phone">${p.name ? `${esc(p.name)} : ` : ''}${esc(p.phone)}</p>
         <div class="actions">
-          <a class="btn btn-whatsapp btn-sm" target="_blank" rel="noopener" href="https://wa.me/${digits(c.phone)}?text=${encodeURIComponent(`Bonjour ${d.brand.name}, je souhaite envoyer un colis ${Miabe.routeLabel(dir)}.`)}">WhatsApp</a>
-          <a class="btn btn-ghost btn-sm" href="tel:+${digits(c.phone)}">Appeler</a>
-        </div>
+          <a class="btn btn-whatsapp btn-sm" target="_blank" rel="noopener" href="https://wa.me/${digits(p.phone)}?text=${encodeURIComponent(`Bonjour, je souhaite envoyer un colis ${Miabe.routeLabel(dir)} avec ${d.brand.name}.`)}">WhatsApp</a>
+          <a class="btn btn-ghost btn-sm" href="tel:+${digits(p.phone)}">Appeler</a>
+        </div>`
+          )
+          .join('')}
       </article>`;
     $('#contactCards').innerHTML = block(d.contacts.france, 'fr-tg') + block(d.contacts.togo, 'tg-fr');
 
