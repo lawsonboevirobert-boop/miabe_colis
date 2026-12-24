@@ -8,7 +8,7 @@
   const get = (obj, path) => path.split('.').reduce((o, k) => (o ? o[k] : undefined), obj);
   const digits = (phone) => String(phone || '').replace(/[^\d]/g, '');
   const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
-  const safeUrl = (u) => (/^https?:\/\//i.test(u || '') ? u : '');
+  const safeUrl = (u) => (/^https?:\/\//i.test(u || '') || /^\/[^/]/.test(u || '') ? u : '');
 
   const DIR_KEY = 'miabe-direction';
   const Miabe = (window.Miabe = { data: null, direction: localStorage.getItem(DIR_KEY) || 'fr-tg', listeners: [] });
@@ -35,7 +35,7 @@
     $$('.seg-btn').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.direction === Miabe.direction)));
     $('.js-team-label').textContent = fromTogo ? 'au Togo' : 'en France';
     $('.js-phone-text').textContent = c.name ? `${c.name} : ${c.phone}` : c.phone;
-    $('.js-hours-text').textContent = c.hours || '';
+    $('.js-hours-text').textContent = [c.phone2 && `ou ${c.name2 ? c.name2 + ' : ' : ''}${c.phone2}`, c.hours].filter(Boolean).join(' · ');
     const msg = `Bonjour ${d.brand.name}, je souhaite envoyer un colis ${Miabe.routeLabel(Miabe.direction)}.`;
     $$('.js-wa').forEach((a) => (a.href = Miabe.waLink(msg)));
     $$('.js-tel').forEach((a) => (a.href = `tel:+${digits(c.phone)}`));
@@ -130,6 +130,11 @@
     const frame = $('#videoFrame');
     frame.classList.toggle('vertical', !!(v && v.vertical));
     frame.innerHTML = v ? v.html : '<div class="video-placeholder">La vidéo de l\'agence arrive bientôt.<br>Suivez-nous sur nos réseaux en attendant !</div>';
+    // Vidéo filmée au téléphone (verticale) : le cadre s'adapte.
+    const vid = frame.querySelector('video');
+    if (vid) vid.addEventListener('loadedmetadata', () => frame.classList.toggle('vertical', vid.videoHeight > vid.videoWidth));
+
+    $('.js-pickup-hours').hidden = !d.pickup.hours;
 
     // Carte du point de retrait
     const q = encodeURIComponent(d.pickup.mapQuery || d.pickup.address || 'Lomé, Togo');
@@ -165,7 +170,7 @@
         <span class="tag">${dir === 'fr-tg' ? '🇫🇷 Envoi depuis la France' : '🇹🇬 Envoi depuis le Togo'}</span>
         <h3>Équipe ${esc(c.label)}</h3>
         <p>${esc(c.address)}</p>
-        <p>${esc(c.hours)}</p>
+        ${c.hours ? `<p>${esc(c.hours)}</p>` : ''}
         ${[
           { name: c.name, phone: c.phone },
           { name: c.name2, phone: c.phone2 },

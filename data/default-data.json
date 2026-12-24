@@ -2,15 +2,15 @@
   "brand": {
     "name": "Miabé Colis",
     "slogan": "Vos colis entre Paris et Lomé, par avion.",
-    "email": "contact@miabecolis.com"
+    "email": ""
   },
   "contacts": {
     "france": {
       "label": "France",
       "name": "M. Serge",
       "phone": "+33 6 29 52 15 29",
-      "address": "Adresse du point de dépôt en France (à compléter)",
-      "hours": "Lun - Sam : 9h - 19h"
+      "address": "7 rue Henri Say, Asnières-sur-Seine",
+      "hours": ""
     },
     "togo": {
       "label": "Togo",
@@ -19,7 +19,7 @@
       "name2": "M. Steeve",
       "phone2": "+228 92 48 60 20",
       "address": "En face du CEG Tokoin Wuiti, Lomé",
-      "hours": "Lun - Sam : 8h - 18h"
+      "hours": ""
     }
   },
   "social": {
@@ -30,12 +30,12 @@
     "title": "Point de retrait à Lomé",
     "address": "En face du CEG Tokoin Wuiti, Lomé, Togo",
     "mapQuery": "CEG Tokoin Wuiti, Lomé, Togo",
-    "hours": "Lun - Sam : 8h - 18h",
+    "hours": "",
     "details": "Munissez-vous d'une pièce d'identité et de votre numéro de colis pour le retrait."
   },
   "video": {
     "title": "Découvrez notre agence",
-    "url": "",
+    "url": "/media/agence.mp4",
     "caption": "Notre équipe est à Paris et à Lomé."
   },
   "tarifs": [

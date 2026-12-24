@@ -85,14 +85,12 @@ Pensez ensuite à mettre l'adresse dans le dashboard (onglet « Général ») et
 
 ## Ce qu'il reste à compléter dans le dashboard
 
-Les numéros de téléphone, l'adresse de Lomé (en face du CEG Tokoin Wuiti) et le tarif avion (10 €/kg) viennent de l'affiche Miabé Colis. Il manque encore :
+Les numéros de téléphone, l'adresse de Lomé (en face du CEG Tokoin Wuiti) et le tarif avion (10 €/kg) viennent de l'affiche Miabé Colis. Le point de dépôt en France est au 7 rue Henri Say, à Asnières-sur-Seine. Il manque encore :
 
 - les numéros définitifs des collaborateurs (ceux de M. Serge, M. Spero et M. Steeve sont provisoires) ;
-- l'adresse du point de dépôt en France ;
 - les vrais horaires d'ouverture, en France et à Lomé ;
 - la position GPS exacte du point de retrait à Lomé ;
 - les prochaines dates de départ ;
-- le lien de la vidéo de l'agence ;
 - les liens exacts des comptes Instagram et TikTok ;
 - le règlement, à relire : c'est un modèle de départ.
 

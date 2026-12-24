@@ -15,7 +15,7 @@
   <header class="topbar">
     <div class="container topbar-inner">
       <a href="#" class="logo" aria-label="Miabé Colis, accueil">
-        <img src="/img/favicon.svg" alt="" width="34" height="34" />
+        <img src="/img/logo.svg" alt="" width="50" height="31" />
         <span data-bind="brand.name">Miabé Colis</span>
       </a>
       <nav class="nav" id="nav">
@@ -142,7 +142,7 @@
           <h2 class="section-title" data-bind="pickup.title">Point de retrait à Lomé</h2>
           <ul class="info-list">
             <li><span class="info-k">Adresse</span><span data-bind="pickup.address"></span></li>
-            <li><span class="info-k">Horaires</span><span data-bind="pickup.hours"></span></li>
+            <li class="js-pickup-hours"><span class="info-k">Horaires</span><span data-bind="pickup.hours"></span></li>
           </ul>
           <p class="muted" data-bind="pickup.details"></p>
           <a class="btn btn-primary" id="directionsBtn" href="#" target="_blank" rel="noopener">Itinéraire Google Maps</a>

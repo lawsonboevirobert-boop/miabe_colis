@@ -130,7 +130,7 @@
 
   function pickup() {
     const p = M().data.pickup;
-    say(`${p.title} :\n${p.address}\n${p.hours}\n${p.details || ''}`.trim());
+    say(`${p.title} :\n` + [p.address, p.hours, p.details].filter(Boolean).join('\n'));
     chips([
       { label: '📍 Itinéraire', href: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.mapQuery || p.address)}` },
       { label: 'Voir la carte', href: '#retrait' },
