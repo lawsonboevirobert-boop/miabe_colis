@@ -1,0 +1,50 @@
+/* Admin Django aux couleurs de Miabé Colis (brun et orange du logo, fond sable). */
+:root,
+html[data-theme="light"] {
+  --primary: #4b3a0e;
+  --secondary: #6b5418;
+  --accent: #f39c12;
+  --primary-fg: #fff;
+  --body-bg: #fbf8f2;
+  --header-color: #fbe7c6;
+  --header-branding-color: #fff;
+  --header-bg: #4b3a0e;
+  --header-link-color: #fff;
+  --breadcrumbs-fg: #fbe7c6;
+  --breadcrumbs-link-fg: #fff;
+  --breadcrumbs-bg: #6b5418;
+  --link-fg: #8a5a00;
+  --link-hover-color: #c47a00;
+  --link-selected-fg: #c47a00;
+  --selected-bg: #fbe7c6;
+  --selected-row: #fdf3e1;
+  --button-fg: #2b2110;
+  --button-bg: #f39c12;
+  --button-hover-bg: #d9860b;
+  --default-button-bg: #4b3a0e;
+  --default-button-hover-bg: #2b2110;
+  --object-tools-bg: #6b5418;
+  --object-tools-hover-bg: #4b3a0e;
+}
+
+html[data-theme="dark"] {
+  --header-bg: #2b2110;
+  --breadcrumbs-bg: #4b3a0e;
+  --primary: #4b3a0e;
+  --secondary: #6b5418;
+  --button-bg: #f39c12;
+  --button-fg: #2b2110;
+}
+
+#site-name a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+}
+
+#site-name img {
+  background: #fff;
+  border-radius: 8px;
+  padding: 3px;
+}

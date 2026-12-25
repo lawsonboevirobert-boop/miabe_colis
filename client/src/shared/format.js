@@ -17,6 +17,7 @@ export const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
 // Collaborateurs d'une équipe : [{ name, phone }], sans les numéros vides.
 export function people(contact) {
   if (!contact) return [];
+  if (Array.isArray(contact.team)) return contact.team.filter((p) => p.phone);
   return [
     { name: contact.name, phone: contact.phone },
     { name: contact.name2, phone: contact.phone2 },

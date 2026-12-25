@@ -3,3 +3,7 @@ dist/
 .env
 data/site-data.json
 data/*.tmp
+.venv/
+__pycache__/
+*.pyc
+staticfiles/

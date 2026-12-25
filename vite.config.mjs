@@ -11,16 +11,10 @@ export default defineConfig({
   build: {
     outDir: fileURLToPath(new URL('./dist', import.meta.url)),
     emptyOutDir: true,
-    rollupOptions: {
-      input: {
-        site: `${root}/index.html`,
-        admin: `${root}/admin/index.html`,
-      },
-    },
   },
   server: {
     port: 5173,
-    // En développement, Vite sert les pages et transmet /api au serveur Express.
-    proxy: { '/api': `http://localhost:${apiPort}` },
+    // En développement, Vite sert les pages et transmet /api et /admin au serveur Django.
+    proxy: { '/api': `http://localhost:${apiPort}`, '/admin': `http://localhost:${apiPort}`, '/static': `http://localhost:${apiPort}` },
   },
 });
