@@ -43,17 +43,17 @@ export const TABS = [
   },
   {
     id: 'pickup',
-    label: 'Points de retrait',
+    label: 'Dépôt et retrait',
     type: 'form',
     groups: [
       {
-        title: 'Retrait à Lomé',
-        help: "Pour les colis envoyés depuis la France. Astuce : dans Google Maps, faites un clic droit sur l'agence et copiez les coordonnées GPS.",
+        title: 'Lomé : dépôt et retrait',
+        help: "Dépôt des colis à envoyer en France et retrait des colis arrivés de France. Astuce : dans Google Maps, faites un clic droit sur l'agence et copiez les coordonnées GPS.",
         fields: pickupFields('pickup', '6.1319, 1.2228'),
       },
       {
-        title: 'Retrait en France',
-        help: 'Pour les colis envoyés depuis le Togo.',
+        title: 'France : dépôt et retrait',
+        help: 'Dépôt des colis à envoyer au Togo et retrait des colis arrivés du Togo.',
         fields: pickupFields('pickupFrance', '48.9100, 2.2850'),
       },
     ],

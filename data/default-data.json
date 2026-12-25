@@ -9,7 +9,7 @@
       "label": "France",
       "name": "M. Serge",
       "phone": "+33 6 29 52 15 29",
-      "address": "7 rue Henri Say, Asnières-sur-Seine",
+      "address": "7 rue Henri Say, 92600 Asnières-sur-Seine",
       "hours": ""
     },
     "togo": {
@@ -27,18 +27,18 @@
     "tiktok": "https://www.tiktok.com/@expedition_decolis"
   },
   "pickup": {
-    "title": "Point de retrait à Lomé",
+    "title": "Agence de Lomé",
     "address": "En face du CEG Tokoin Wuiti, Lomé, Togo",
     "mapQuery": "CEG Tokoin Wuiti, Lomé, Togo",
     "hours": "",
-    "details": "Munissez-vous d'une pièce d'identité et de votre numéro de colis pour le retrait."
+    "details": "Pour un retrait, munissez-vous d'une pièce d'identité et de votre numéro de colis."
   },
   "pickupFrance": {
-    "title": "Point de retrait en France",
-    "address": "7 rue Henri Say, Asnières-sur-Seine",
-    "mapQuery": "7 rue Henri Say, Asnières-sur-Seine, France",
+    "title": "Point de dépôt et de retrait en France",
+    "address": "7 rue Henri Say, 92600 Asnières-sur-Seine",
+    "mapQuery": "7 rue Henri Say, 92600 Asnières-sur-Seine, France",
     "hours": "",
-    "details": "Munissez-vous d'une pièce d'identité et de votre numéro de colis pour le retrait."
+    "details": "Pour un retrait, munissez-vous d'une pièce d'identité et de votre numéro de colis."
   },
   "video": {
     "title": "Découvrez notre agence",
@@ -51,9 +51,9 @@
   "departures": [],
   "steps": [
     { "title": "Contactez-nous", "text": "Écrivez-nous sur WhatsApp ou via le chat pour réserver votre envoi." },
-    { "title": "Déposez votre colis", "text": "Déposez votre colis à notre point de dépôt avant la date limite." },
+    { "title": "Déposez votre colis", "text": "Déposez votre colis avant la date limite, à Asnières-sur-Seine ou à notre agence de Lomé." },
     { "title": "Suivi de l'envoi", "text": "Nous vous donnons des nouvelles de votre colis pendant le trajet." },
-    { "title": "Retrait", "text": "Récupérez votre colis à notre point de retrait, pièce d'identité en main." }
+    { "title": "Retrait", "text": "Récupérez votre colis au point d'arrivée (Lomé ou Asnières-sur-Seine), pièce d'identité en main." }
   ],
   "rules": [
     { "title": "Objets interdits", "text": "Produits inflammables, armes, stupéfiants, argent liquide, produits périssables non emballés et tout article interdit par la réglementation douanière ne sont pas acceptés." },
@@ -66,8 +66,8 @@
   "faq": [
     { "question": "Quels sont vos tarifs ?", "keywords": "prix, tarif, tarifs, combien, coût, cout, kilo, kg", "answer": "Nos tarifs sont affichés dans la section Tarifs du site. Pour un devis précis, laissez-nous un message ou écrivez-nous sur WhatsApp." },
     { "question": "Quels sont les délais ?", "keywords": "délai, delai, temps, durée, duree, combien de temps, arrive", "answer": "Le délai dépend de la date du prochain départ. Consultez les prochains départs ou demandez-nous directement." },
-    { "question": "Où récupérer mon colis à Lomé ?", "keywords": "retrait, récupérer, recuperer, adresse, lomé, lome, où, ou se trouve, agence, tokoin, wuiti, ceg", "answer": "Notre point de retrait est en face du CEG Tokoin Wuiti, à Lomé. La section « Point de retrait » du site donne la carte et l'itinéraire." },
-    { "question": "Où récupérer mon colis en France ?", "keywords": "france, paris, asnieres, asnières, henri say, retrait en france", "answer": "En France, le point de retrait est au 7 rue Henri Say, à Asnières-sur-Seine. La section « Point de retrait » du site donne la carte et l'itinéraire." },
+    { "question": "Où déposer ou récupérer mon colis à Lomé ?", "keywords": "lomé, lome, tokoin, wuiti, ceg, agence de lome", "answer": "Notre agence de Lomé, en face du CEG Tokoin Wuiti, sert à la fois de point de dépôt et de retrait. La section « Dépôt et retrait » du site donne la carte et l'itinéraire." },
+    { "question": "Où déposer ou récupérer mon colis en France ?", "keywords": "asnieres, asnières, henri say, 92600, deposer en france, déposer en france, recuperer en france, récupérer en france", "answer": "En France, le dépôt et le retrait se font au 7 rue Henri Say, 92600 Asnières-sur-Seine. La section « Dépôt et retrait » du site donne la carte et l'itinéraire." },
     { "question": "Qu'est-ce qui est interdit ?", "keywords": "interdit, interdits, autorisé, autorise, règlement, reglement, conditions", "answer": "Consultez notre règlement sur le site : les produits dangereux, l'argent liquide et les articles interdits par la douane ne sont pas acceptés." }
   ],
   "reviews": [],

@@ -2,7 +2,7 @@
 
 Site d'envoi de colis entre Paris et Lomé, par avion.
 
-Le site public présente les tarifs, les prochains départs, la vidéo de l'agence, les points de retrait à Lomé et à Asnières-sur-Seine (carte et itinéraire), les avis clients, le règlement et les liens Instagram et TikTok.
+Le site public présente les tarifs, les prochains départs, la vidéo de l'agence, les points de dépôt et de retrait à Lomé et à Asnières-sur-Seine (carte et itinéraire), les avis clients, le règlement et les liens Instagram et TikTok.
 
 Le client indique d'où il envoie son colis. Depuis la France, le site lui donne le numéro de l'équipe France ; depuis le Togo, celui de l'équipe Togo.
 
@@ -104,7 +104,7 @@ Pensez ensuite à mettre l'adresse dans le dashboard (onglet « Général ») et
 
 ## Ce qu'il reste à compléter dans le dashboard
 
-Les numéros de téléphone, l'adresse de Lomé (en face du CEG Tokoin Wuiti) et le tarif avion (10 €/kg) viennent de l'affiche Miabé Colis. En France, le dépôt et le retrait se font au 7 rue Henri Say, à Asnières-sur-Seine. Il manque encore :
+Les numéros de téléphone, l'adresse de Lomé (en face du CEG Tokoin Wuiti) et le tarif avion (10 €/kg) viennent de l'affiche Miabé Colis. En France, le dépôt et le retrait se font au 7 rue Henri Say, 92600 Asnières-sur-Seine ; à Lomé, à l'agence en face du CEG Tokoin Wuiti. Il manque encore :
 
 - les numéros définitifs des collaborateurs (ceux de M. Serge, M. Spero et M. Steeve sont provisoires) ;
 - les vrais horaires d'ouverture, en France et à Lomé ;

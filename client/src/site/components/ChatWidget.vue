@@ -51,7 +51,7 @@ function menu() {
   chips([
     { label: 'Tarifs', run: tarifs },
     { label: 'Prochains départs', run: departures },
-    { label: 'Point de retrait', run: () => pickup() },
+    { label: 'Dépôt et retrait', run: () => pickup() },
     { label: 'Règlement', run: rules },
     { label: '✉️ Laisser un message', run: () => messageForm() },
     ...whatsappChips(),
@@ -93,12 +93,27 @@ function departures() {
   chips([{ label: 'Voir tous les départs', href: '#departs' }, ...whatsappChips(), { label: 'Autre question', run: menu }]);
 }
 
-// Point de retrait du pays d'arrivée, sauf si la question nomme Lomé ou la France.
+// Trajet deviné dans la phrase du client : « depuis la France », « vers Lomé », « de Lomé à Paris »...
+function detectDirection(q) {
+  if (/\b(je suis|j'habite|je vis|on est|nous sommes) (a|au|en) (lome|togo)\b/.test(q)) return 'tg-fr';
+  if (/\b(je suis|j'habite|je vis|on est|nous sommes) (a|en) (paris|france|asnieres)\b/.test(q)) return 'fr-tg';
+  const toTogo = /\b((depuis|de|a partir de) (la )?france|(depuis|de) paris|(vers|pour|au|a destination du) (le )?togo|(vers|pour|a) lome|(france|paris) (vers|pour|au|a)\b)/.test(q);
+  const toFrance = /\b((depuis|de|a partir de) (le |du )?togo|(depuis|de) lome|(vers|pour|a destination de) (la )?france|(vers|pour|a) paris|(togo|lome) (vers|pour|en|a)\b)/.test(q);
+  if (toTogo === toFrance) return null;
+  return toTogo ? 'fr-tg' : 'tg-fr';
+}
+
+// Lieu de dépôt et de retrait : celui que la question nomme, sinon le lieu de dépôt
+// (pays de départ) ou, si la question parle de récupérer un colis, le lieu d'arrivée.
 function pickup(text = '') {
   const q = norm(text);
-  const france = /(asnieres|henri say|france|paris)/.test(q) ? true : /(lome|togo)/.test(q) ? false : site.direction === 'tg-fr';
+  let france;
+  if (/(asnieres|henri say|92600)/.test(q)) france = true;
+  else if (/(lome|tokoin|wuiti)/.test(q)) france = false;
+  else if (/(retir|recuper|recevoir|arrive)/.test(q)) france = site.direction === 'tg-fr';
+  else france = site.direction === 'fr-tg';
   const p = france && site.data.pickupFrance ? site.data.pickupFrance : site.data.pickup;
-  say(`${p.title} :\n` + [p.address, p.hours, p.details].filter(Boolean).join('\n'));
+  say(`${p.title} (dépôt et retrait) :\n` + [p.address, p.hours, p.details].filter(Boolean).join('\n'));
   chips([
     { label: '📍 Itinéraire', href: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.mapQuery || p.address)}` },
     { label: 'Voir la carte', href: '#retrait' },
@@ -115,11 +130,14 @@ function answer(text) {
   const q = norm(text);
   if (/(tarif|prix|combien|cout|devis|kilo|\bkg\b)/.test(q)) return tarifs();
   if (/(depart|date|prochain|quand)/.test(q)) return departures();
-  if (/(retrait|recuperer|lome|asnieres|henri say|adresse|agence|ou etes)/.test(q)) return pickup(text);
+  if (/(retrait|retirer|recuperer|deposer|depot|lome|asnieres|henri say|adresse|agence|ou etes|ou se trouve)/.test(q)) return pickup(text);
   if (/(whatsapp|telephone|appeler|numero|contact|sms|serge|spero|steeve)/.test(q)) {
     guide();
     return chips([...whatsappChips(), { label: '✉️ Laisser un message', run: () => messageForm() }]);
   }
+  // « Je veux envoyer un colis depuis la France » : on répond pour ce trajet.
+  const dir = detectDirection(q);
+  if (dir && /(envo|expedi|colis|achemin)/.test(q)) return chooseDirection(dir);
 
   // Questions fréquentes du dashboard : la réponse qui a le plus de mots-clés en commun.
   let best = null;
@@ -198,6 +216,8 @@ function ask() {
   question.value = '';
   say(text, 'user');
   lastQuestion = text;
+  const dir = detectDirection(norm(text));
+  if (dir && dir !== site.direction) setDirection(dir);
   if (site.data.smartChat) smartAnswer(text);
   else answer(text);
 }
