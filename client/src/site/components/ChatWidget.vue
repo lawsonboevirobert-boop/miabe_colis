@@ -14,6 +14,7 @@ const field = ref(null);
 const question = ref('');
 let started = false;
 let lastQuestion = '';
+let awaitingWeight = false; // le chat vient de demander le poids du colis
 let uid = 0;
 const history = []; // derniers échanges envoyés à Gemini pour garder le fil
 
@@ -47,8 +48,9 @@ function pick(chip) {
 /* ---------- Réponses ---------- */
 
 // Un bouton WhatsApp par collaborateur du pays de départ.
-const whatsappChips = () =>
-  team.value.map((p) => ({ label: `💬 WhatsApp ${p.name || p.phone}`, wa: true, href: waLink(p.phone, waMessage(site.direction)) }));
+// text : message déjà rempli dans WhatsApp (par défaut, le message général du trajet).
+const whatsappChips = (text) =>
+  team.value.map((p) => ({ label: `💬 WhatsApp ${p.name || p.phone}`, wa: true, href: waLink(p.phone, text || waMessage(site.direction)) }));
 
 const guide = () => say(`Pour un envoi ${routeLabel(site.direction)}, écrivez directement à ${who(team.value)}, par SMS ou WhatsApp.`);
 
@@ -73,15 +75,79 @@ function askDirection() {
 function chooseDirection(dir) {
   setDirection(dir);
   say(`Très bien, un envoi ${routeLabel(dir)} 👍 Votre contact est ${who(team.value)}, joignable par SMS ou WhatsApp.`);
-  say("Vous pouvez aussi me poser vos questions ici (tarif, départs, dépôt...) ou laisser un message à l'équipe.");
-  menu();
+  askWeight();
 }
 
 function tarifs() {
   const t = site.data.tarifs;
   say(t.length ? 'Nos tarifs :\n' + t.map((x) => `• ${x.label} : ${x.price} ${x.unit}`).join('\n') : 'Nos tarifs sont donnés sur demande.');
-  say('Pour un devis précis, laissez-nous un message ou écrivez-nous sur WhatsApp.');
+  if (pricePerKg()) return askWeight();
   chips([{ label: '✉️ Demander un devis', run: () => messageForm('Bonjour, je souhaite un devis pour ') }, ...whatsappChips(), { label: 'Autre question', run: menu }]);
+}
+
+/* ---------- Estimation du prix à partir du poids ---------- */
+
+// Prix au kilo pris dans l'onglet Tarifs du dashboard (ex : « 10 € », « par kg »).
+function pricePerKg() {
+  const t = site.data.tarifs.find((x) => /\b(kg|kilo)/i.test(`${x.unit} ${x.price}`));
+  const n = t ? parseFloat(String(t.price).replace(',', '.').replace(/[^\d.]/g, '')) : NaN;
+  return n > 0 ? n : null;
+}
+const euros = (n) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n);
+const kg = (n) => `${String(Math.round(n * 10) / 10).replace('.', ',')} kg`;
+const num = (s) => parseFloat(s.replace(',', '.'));
+const NO_WEIGHT = /(sais pas|ne sais|aucune idee|connais pas|pas encore|pas pese|pas de balance|pas sur)/;
+
+// Poids lu dans le message : « 8 kg », « 8,5 kilos », « 500 g », « 2 colis de 5 kg », « 5 kg et 8 kg ».
+// Juste après la question sur le poids, un nombre seul suffit (« 8 », « environ 12 »).
+function readWeight(q, bare) {
+  const multi = q.match(/(\d+)\s*(?:colis|cartons?|sacs?|valises?)\s*de\s*(\d+(?:[.,]\d+)?)\s*(?:kg|kilogrammes?|kilos?)\b/);
+  if (multi) return { kg: num(multi[1]) * num(multi[2]), label: `${multi[1]} colis de ${kg(num(multi[2]))}, soit ${kg(num(multi[1]) * num(multi[2]))}` };
+  const found = [...q.matchAll(/(\d+(?:[.,]\d+)?)\s*(kg|kilogrammes?|kilos?|grammes?|g)\b/g)].map((m) => (m[2].startsWith('g') ? num(m[1]) / 1000 : num(m[1])));
+  if (found.length) {
+    const total = found.reduce((a, b) => a + b, 0);
+    return { kg: total, label: found.length > 1 ? `${kg(total)} au total` : kg(total) };
+  }
+  const alone = bare && q.match(/^\D{0,25}?(\d+(?:[.,]\d+)?)\D{0,15}$/);
+  return alone ? { kg: num(alone[1]), label: kg(num(alone[1])) } : null;
+}
+
+function askWeight() {
+  awaitingWeight = true;
+  say('Vous connaissez à peu près le poids de votre colis ? Dites-le-moi et je vous calcule le prix.');
+  chips([{ label: 'Je ne connais pas le poids', run: noWeight }, { label: 'Autre question', run: menu }]);
+}
+
+function noWeight() {
+  awaitingWeight = false;
+  const p = pricePerKg();
+  say(
+    'Pas de souci. Montez sur un pèse-personne avec le colis, puis sans : la différence, c\'est son poids.' +
+      (p ? ` Pour vous donner une idée, 5 kg reviennent à ${euros(5 * p)} et 10 kg à ${euros(10 * p)}.` : '') +
+      " Écrivez-moi le poids quand vous l'avez."
+  );
+  chips([{ label: 'Autre question', run: menu }]);
+}
+
+function estimate(w) {
+  awaitingWeight = false;
+  const p = pricePerKg();
+  const names = team.value.map((x) => x.name || x.phone).join(' ou ');
+  if (!p || !(w.kg > 0)) {
+    say(`Pour le prix, ${names} vous répond directement.`);
+    return chips([...whatsappChips(), { label: '✉️ Laisser un message', run: () => messageForm() }]);
+  }
+  if (w.kg > 300) {
+    say(`Pour ${w.label}, mieux vaut voir le prix directement avec ${who(team.value)}.`);
+    return chips([...whatsappChips(`Bonjour, je souhaite envoyer ${w.label} (${routeLabel(site.direction)}). Pouvez-vous me faire un prix ?`), { label: 'Autre question', run: menu }]);
+  }
+  const total = euros(w.kg * p);
+  const text = `Pour ${w.label}, comptez environ ${total} (${euros(p)} le kilo). C'est une estimation : le prix exact vous sera confirmé au dépôt.`;
+  say(text);
+  say(`Pour réserver, écrivez à ${names} sur WhatsApp : le message est déjà rempli.`);
+  history.push({ from: 'user', text: lastQuestion }, { from: 'bot', text });
+  const booking = `Bonjour, je souhaite envoyer ${w.label} (${routeLabel(site.direction)}). Estimation du site : ${total}.`;
+  chips([...whatsappChips(booking), { label: '✉️ Laisser un message', run: () => messageForm(booking) }, { label: 'Autre question', run: menu }]);
 }
 
 function departures() {
@@ -169,6 +235,10 @@ function smallTalk(q, greeted) {
 function answer(text) {
   const greeted = (norm(text).match(GREETING) || [])[1];
   const q = norm(text).replace(GREETING, '').trim();
+  const w = readWeight(q, awaitingWeight);
+  if (w) return estimate(w);
+  if (awaitingWeight && NO_WEIGHT.test(q)) return noWeight();
+  awaitingWeight = false;
   if (smallTalk(q, greeted)) return;
   if (/(tarif|prix|combien|cout|devis|kilo|\bkg\b)/.test(q)) return tarifs();
   if (/(depart|date|prochain|quand)/.test(q)) return departures();
@@ -217,6 +287,7 @@ async function smartAnswer(text) {
     if (!res.ok) throw new Error(json.error);
     bubble.text = json.answer;
     history.push({ from: 'user', text }, { from: 'bot', text: json.answer });
+    awaitingWeight = /(poids|pese|kilo)/.test(norm(json.answer)) && json.answer.includes('?');
     await scrollDown();
     // Boutons seulement quand la réponse renvoie vers un collaborateur, comme dans une vraie conversation.
     const said = digits(json.answer);
@@ -266,7 +337,13 @@ async function ask() {
   lastQuestion = text;
   const dir = detectDirection(norm(text));
   if (dir && dir !== site.direction) setDirection(dir);
-  if (site.data.smartChat) return smartAnswer(text);
+  // Poids donné : le calcul se fait ici, même quand Gemini est actif, pour un prix toujours exact.
+  const q = norm(text).replace(GREETING, '').trim();
+  const local = readWeight(q, awaitingWeight) || (awaitingWeight && NO_WEIGHT.test(q));
+  if (site.data.smartChat && !local) {
+    awaitingWeight = false;
+    return smartAnswer(text);
+  }
   // Petit temps « en train d'écrire » avant la réponse toute prête.
   const typing = await say('…');
   await wait(500 + Math.random() * 400);
