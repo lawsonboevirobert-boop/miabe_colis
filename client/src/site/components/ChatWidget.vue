@@ -2,9 +2,9 @@
 // Chat du site : répond aux questions (réponses toutes prêtes, ou Gemini si une clé est
 // configurée sur le serveur), oriente le client vers le collaborateur de son pays de départ
 // et transmet sa demande (SMS + e-mail).
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { brandName, setDirection, site, team, waMessage } from '../store.js';
-import { routeLabel, waLink, who } from '../../shared/format.js';
+import { digits, routeLabel, waLink, who } from '../../shared/format.js';
 import ChatForm from './ChatForm.vue';
 
 const open = ref(false);
@@ -17,6 +17,11 @@ let lastQuestion = '';
 let uid = 0;
 const history = []; // derniers échanges envoyés à Gemini pour garder le fil
 
+// Nom, accueil, ton et réponse « je ne sais pas » : réglés dans le dashboard (onglet « Assistant du chat »).
+const assistant = computed(() => site.data?.assistant || {});
+const title = computed(() => assistant.value.name || brandName.value);
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const isExternal = (href) => /^https?:/.test(href);
 
@@ -59,7 +64,6 @@ function menu() {
 }
 
 function askDirection() {
-  say("D'où envoyez-vous votre colis ?");
   chips([
     { label: '🇫🇷 Depuis la France', run: () => chooseDirection('fr-tg') },
     { label: '🇹🇬 Depuis le Togo', run: () => chooseDirection('tg-fr') },
@@ -68,8 +72,8 @@ function askDirection() {
 
 function chooseDirection(dir) {
   setDirection(dir);
-  guide();
-  say('Je peux aussi vous renseigner ou transmettre votre demande : vous recevrez une confirmation par SMS ou par e-mail.');
+  say(`Très bien, un envoi ${routeLabel(dir)} 👍 Votre contact est ${who(team.value)}, joignable par SMS ou WhatsApp.`);
+  say("Vous pouvez aussi me poser vos questions ici (tarif, départs, dépôt...) ou laisser un message à l'équipe.");
   menu();
 }
 
@@ -126,8 +130,46 @@ function rules() {
   chips([{ label: 'Lire le règlement', href: '#reglement' }, { label: 'Autre question', run: menu }]);
 }
 
+// Petites phrases de la conversation : salut, merci, ça va, d'accord, au revoir...
+const GREETING = /^(bonjour|bonsoir|salut|hello|hi|coucou|bjr|slt|hey|yo|cc)\b[\s,!.]*/;
+
+function smallTalk(q, greeted) {
+  const short = q.split(/\s+/).filter(Boolean).length <= 6;
+  const hello = greeted ? `${greeted === 'bonsoir' ? 'Bonsoir' : 'Bonjour'} ! ` : '';
+  if (/\b(robot|humain|bot|chatbot|qui es[ -]tu|t'es qui|qui etes[ -]vous|vous etes qui)\b/.test(q)) {
+    say(`${hello}Je suis l'assistant du site : je réponds aux questions courantes. Pour parler directement à quelqu'un de l'équipe, écrivez à ${who(team.value)}.`);
+    chips([...whatsappChips(), { label: '✉️ Laisser un message', run: () => messageForm() }]);
+    return true;
+  }
+  if (short && (/^(et )?(toi |vous )?(ca va|ca vas)( (et )?(toi|vous|bien))?\s*\??$/.test(q) || /\b(comment (vas|allez)|vous allez bien|tu vas bien)\b/.test(q))) {
+    say(`${hello}Très bien, merci ! Et vous ? Dites-moi ce que je peux faire pour votre colis.`);
+    return true;
+  }
+  if (short && /\b(merci|thanks|thank you)\b/.test(q)) {
+    say('Avec plaisir 😊 Si vous avez une autre question, je suis là.');
+    return true;
+  }
+  if (short && /\b(au revoir|bonne (journee|soiree|nuit)|a bientot|a plus|bye)\b/.test(q)) {
+    say(`Merci à vous et à bientôt chez ${brandName.value} ! ${new Date().getHours() >= 18 ? 'Bonne soirée' : 'Bonne journée'} 😊`);
+    return true;
+  }
+  if (short && /^(ok|okay|d'accord|dac|super|parfait|top|cool|tres bien|entendu|ca marche|oui)\b/.test(q)) {
+    say('Parfait ! Autre chose pour votre colis ?');
+    menu();
+    return true;
+  }
+  if (greeted && !q) {
+    say(`${hello}Que puis-je faire pour vous ? Un envoi à préparer, un tarif, une date de départ ?`);
+    menu();
+    return true;
+  }
+  return false;
+}
+
 function answer(text) {
-  const q = norm(text);
+  const greeted = (norm(text).match(GREETING) || [])[1];
+  const q = norm(text).replace(GREETING, '').trim();
+  if (smallTalk(q, greeted)) return;
   if (/(tarif|prix|combien|cout|devis|kilo|\bkg\b)/.test(q)) return tarifs();
   if (/(depart|date|prochain|quand)/.test(q)) return departures();
   if (/(retrait|retirer|recuperer|deposer|depot|lome|asnieres|henri say|adresse|agence|ou etes|ou se trouve)/.test(q)) return pickup(text);
@@ -156,7 +198,8 @@ function answer(text) {
     say(best.answer);
     return chips([{ label: 'Autre question', run: menu }, { label: "✉️ Écrire à l'équipe", run: () => messageForm() }]);
   }
-  say("Je n'ai pas la réponse à cette question. Laissez-nous un message : votre collaborateur le reçoit par SMS et vous recontacte.");
+  const unknown = assistant.value.unknown || "Bonne question ! Je préfère vérifier avec l'équipe. Laissez-moi un message, ou écrivez directement à {contact} sur WhatsApp.";
+  say(unknown.replaceAll('{contact}', who(team.value)));
   chips([{ label: '✉️ Laisser un message', run: () => messageForm() }, ...whatsappChips()]);
 }
 
@@ -175,7 +218,12 @@ async function smartAnswer(text) {
     bubble.text = json.answer;
     history.push({ from: 'user', text }, { from: 'bot', text: json.answer });
     await scrollDown();
-    chips([{ label: '✉️ Laisser un message', run: () => messageForm() }, ...whatsappChips(), { label: 'Autre question', run: menu }]);
+    // Boutons seulement quand la réponse renvoie vers un collaborateur, comme dans une vraie conversation.
+    const said = digits(json.answer);
+    const names = team.value.map((p) => (p.name || '').replace(/^(M\.|Mme|Mr)\s*/i, '')).filter(Boolean);
+    if (team.value.some((p) => p.phone && said.includes(digits(p.phone).slice(-8))) || names.some((n) => json.answer.includes(n))) {
+      chips([...whatsappChips(), { label: '✉️ Laisser un message', run: () => messageForm() }]);
+    }
   } catch {
     entries.value = entries.value.filter((e) => e.id !== bubble.id);
     answer(text);
@@ -201,7 +249,7 @@ async function openChat() {
   open.value = true;
   if (!started) {
     started = true;
-    say(`Bonjour 👋 Je suis l'assistant ${brandName.value}. Je vous indique la bonne personne à contacter selon le pays d'où part votre colis.`);
+    say(assistant.value.welcome || `Bonjour et bienvenue chez ${brandName.value} 😊 Votre colis part de France ou du Togo ?`);
     askDirection();
   }
   await nextTick();
@@ -210,7 +258,7 @@ async function openChat() {
 
 const close = () => (open.value = false);
 
-function ask() {
+async function ask() {
   const text = question.value.trim();
   if (!text) return;
   question.value = '';
@@ -218,8 +266,12 @@ function ask() {
   lastQuestion = text;
   const dir = detectDirection(norm(text));
   if (dir && dir !== site.direction) setDirection(dir);
-  if (site.data.smartChat) smartAnswer(text);
-  else answer(text);
+  if (site.data.smartChat) return smartAnswer(text);
+  // Petit temps « en train d'écrire » avant la réponse toute prête.
+  const typing = await say('…');
+  await wait(500 + Math.random() * 400);
+  entries.value = entries.value.filter((e) => e.id !== typing.id);
+  answer(text);
 }
 
 const onKey = (e) => {
@@ -235,11 +287,11 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
     <span>Une question ?</span>
   </button>
 
-  <section v-show="open" class="chat" :aria-label="`Assistant ${brandName}`">
+  <section v-show="open" class="chat" :aria-label="`Chat ${title}`">
     <header class="chat-head">
       <div>
-        <strong>Assistant {{ brandName }}</strong>
-        <small>Réponse par SMS, e-mail ou WhatsApp</small>
+        <strong>{{ title }}</strong>
+        <small>{{ assistant.subtitle || 'Réponse par SMS, e-mail ou WhatsApp' }}</small>
       </div>
       <button class="chat-close" aria-label="Fermer le chat" @click="close">×</button>
     </header>

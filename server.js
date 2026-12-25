@@ -26,7 +26,7 @@ const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('he
 const SESSION_HOURS = 12;
 
 // Sections que le dashboard peut modifier.
-const EDITABLE = ['brand', 'contacts', 'social', 'pickup', 'pickupFrance', 'video', 'tarifs', 'departures', 'steps', 'rules', 'faq'];
+const EDITABLE = ['brand', 'contacts', 'social', 'pickup', 'pickupFrance', 'video', 'assistant', 'tarifs', 'departures', 'steps', 'rules', 'faq'];
 
 /* ---------- Outils ---------- */
 
@@ -89,6 +89,7 @@ function publicData() {
     pickup: d.pickup,
     pickupFrance: d.pickupFrance,
     video: d.video,
+    assistant: d.assistant,
     tarifs: d.tarifs,
     steps: d.steps,
     rules: d.rules,

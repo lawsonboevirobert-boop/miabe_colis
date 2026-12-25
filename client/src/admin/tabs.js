@@ -2,7 +2,7 @@
 // Un champ : [chemin dans les données, libellé, type, options, pleine largeur].
 import { ROUTES } from '../shared/format.js';
 
-export const EDITABLE = ['brand', 'contacts', 'social', 'pickup', 'pickupFrance', 'video', 'tarifs', 'departures', 'steps', 'rules', 'faq'];
+export const EDITABLE = ['brand', 'contacts', 'social', 'pickup', 'pickupFrance', 'video', 'assistant', 'tarifs', 'departures', 'steps', 'rules', 'faq'];
 
 const team = (key, country, example, addressLabel) => [
   [`contacts.${key}.name`, `Nom du collaborateur (ex : ${country})`],
@@ -112,6 +112,32 @@ export const TABS = [
     addLabel: 'Ajouter un article',
     item: [['title', 'Titre'], ['text', 'Texte', 'textarea', null, true]],
     blank: { title: '', text: '' },
+  },
+  {
+    id: 'assistant',
+    label: 'Assistant du chat',
+    type: 'form',
+    groups: [
+      {
+        title: 'Présentation',
+        help: 'Ce que le client voit en ouvrant le chat.',
+        fields: [['assistant.name', 'Nom affiché en haut du chat'], ['assistant.subtitle', 'Sous-titre'], ['assistant.welcome', "Message d'accueil", 'textarea']],
+      },
+      {
+        title: 'Façon de répondre',
+        help: "Sert aux réponses libres du chat. Écrivez-le comme vous l'expliqueriez à quelqu'un qui rejoint l'équipe.",
+        fields: [
+          ['assistant.address', 'Vouvoyer ou tutoyer le client', 'select', [['vous', 'Vouvoiement'], ['tu', 'Tutoiement']]],
+          ['assistant.style', 'Ton et style', 'textarea'],
+          ['assistant.instructions', "Consignes en plus (ex : délais habituels, promotion en cours, ce qu'il ne faut pas dire)", 'textarea'],
+        ],
+      },
+      {
+        title: 'Quand le chat ne connaît pas la réponse',
+        help: '{contact} est remplacé par les collaborateurs du pays de départ du client.',
+        fields: [['assistant.unknown', 'Réponse', 'textarea']],
+      },
+    ],
   },
   {
     id: 'faq',

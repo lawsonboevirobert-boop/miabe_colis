@@ -222,7 +222,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', beforeUnload));
           <section v-for="(g, gi) in tab.groups" :key="gi" class="box">
             <h2 v-if="g.title">{{ g.title }}</h2>
             <p v-if="g.help" class="help">{{ g.help }}</p>
-            <AdminField v-for="[p, l, t] in g.fields" :key="p" :state="state" :path="p" :label="l" :type="t" @change="dirty = true" />
+            <AdminField v-for="[p, l, t, o] in g.fields" :key="p" :state="state" :path="p" :label="l" :type="t" :options="o" @change="dirty = true" />
           </section>
         </template>
 
