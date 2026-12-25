@@ -26,3 +26,5 @@ services:
         sync: false
       - key: SMS_SENDER
         sync: false
+      - key: GEMINI_API_KEY
+        sync: false

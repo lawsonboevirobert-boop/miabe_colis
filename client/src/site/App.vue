@@ -6,6 +6,7 @@ import StepsSection from './components/StepsSection.vue';
 import TarifsSection from './components/TarifsSection.vue';
 import DeparturesSection from './components/DeparturesSection.vue';
 import AgencySection from './components/AgencySection.vue';
+import GallerySection from './components/GallerySection.vue';
 import PickupSection from './components/PickupSection.vue';
 import ReviewsSection from './components/ReviewsSection.vue';
 import RulesSection from './components/RulesSection.vue';
@@ -23,6 +24,7 @@ import ChatWidget from './components/ChatWidget.vue';
       <StepsSection />
       <TarifsSection />
       <DeparturesSection />
+      <GallerySection />
       <AgencySection />
       <PickupSection />
       <ReviewsSection />

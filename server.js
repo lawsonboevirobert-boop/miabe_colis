@@ -6,6 +6,7 @@ const { rateLimit } = require('express-rate-limit');
 const store = require('./lib/store');
 const mailer = require('./lib/mailer');
 const sms = require('./lib/sms');
+const gemini = require('./lib/gemini');
 
 const app = express();
 app.set('trust proxy', 1);
@@ -19,12 +20,13 @@ if (!require('fs').existsSync(path.join(DIST, 'index.html'))) {
 app.use(express.static(DIST, { extensions: ['html'] }));
 
 const PORT = process.env.PORT || 3000;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+// Espaces et retours à la ligne ignorés : un copier-coller dans Render en ajoute parfois.
+const ADMIN_PASSWORD = (process.env.ADMIN_PASSWORD || '').trim();
 const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 const SESSION_HOURS = 12;
 
 // Sections que le dashboard peut modifier.
-const EDITABLE = ['brand', 'contacts', 'social', 'pickup', 'video', 'tarifs', 'departures', 'steps', 'rules', 'faq'];
+const EDITABLE = ['brand', 'contacts', 'social', 'pickup', 'pickupFrance', 'video', 'tarifs', 'departures', 'steps', 'rules', 'faq'];
 
 /* ---------- Outils ---------- */
 
@@ -85,6 +87,7 @@ function publicData() {
     contacts: d.contacts,
     social: d.social,
     pickup: d.pickup,
+    pickupFrance: d.pickupFrance,
     video: d.video,
     tarifs: d.tarifs,
     steps: d.steps,
@@ -97,10 +100,12 @@ function publicData() {
     rating: approved.length
       ? { average: Math.round((approved.reduce((s, r) => s + r.rating, 0) / approved.length) * 10) / 10, count: approved.length }
       : { average: 0, count: 0 },
+    smartChat: gemini.enabled(),
   };
 }
 
 const formLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Trop de demandes, réessayez dans quelques minutes.' } });
+const chatLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 20, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Trop de questions, réessayez dans quelques minutes.' } });
 const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Trop de tentatives, réessayez plus tard.' } });
 
 /* ---------- API publique ---------- */
@@ -202,6 +207,26 @@ app.post('/api/contact', formLimiter, async (req, res) => {
   res.json({ ok: true, emailed, texted, team });
 });
 
+// Question libre posée dans le chat : réponse de Gemini, à partir des informations du site.
+app.post('/api/chat', chatLimiter, async (req, res) => {
+  if (!gemini.enabled()) return res.status(503).json({ error: 'Réponses automatiques non configurées.' });
+  const body = req.body || {};
+  const question = clean(body.question, 500);
+  if (question.length < 2) return res.status(400).json({ error: 'Question vide.' });
+  const direction = DIRECTIONS[body.direction] ? body.direction : 'fr-tg';
+  const history = (Array.isArray(body.history) ? body.history : [])
+    .slice(-6)
+    .map((h) => ({ from: h?.from === 'user' ? 'user' : 'bot', text: clean(h?.text, 1000) }))
+    .filter((h) => h.text);
+  try {
+    const answer = await gemini.ask({ data: publicData(), direction, history, question });
+    res.json({ answer });
+  } catch (err) {
+    console.error('[chat] échec de la réponse Gemini :', err.message);
+    res.status(502).json({ error: 'Réponse indisponible pour le moment.' });
+  }
+});
+
 // Avis client : en attente de validation dans le dashboard.
 app.post('/api/reviews', formLimiter, async (req, res) => {
   const body = req.body || {};
@@ -227,7 +252,7 @@ app.post('/api/reviews', formLimiter, async (req, res) => {
 
 app.post('/api/admin/login', loginLimiter, (req, res) => {
   if (!ADMIN_PASSWORD) return res.status(503).json({ error: 'ADMIN_PASSWORD n\'est pas configuré sur le serveur.' });
-  const given = Buffer.from(String(req.body?.password || ''));
+  const given = Buffer.from(String(req.body?.password || '').trim());
   const expected = Buffer.from(ADMIN_PASSWORD);
   const ok = given.length === expected.length && crypto.timingSafeEqual(given, expected);
   if (!ok) return res.status(401).json({ error: 'Mot de passe incorrect.' });
@@ -235,7 +260,7 @@ app.post('/api/admin/login', loginLimiter, (req, res) => {
 });
 
 app.get('/api/admin/data', requireAdmin, (req, res) => {
-  res.json({ ...store.get(), mail: { provider: mailer.provider(), from: mailer.fromEmail(), to: mailer.teamEmail() }, sms: { enabled: sms.enabled() } });
+  res.json({ ...store.get(), mail: { provider: mailer.provider(), from: mailer.fromEmail(), to: mailer.teamEmail() }, sms: { enabled: sms.enabled() }, gemini: { enabled: gemini.enabled(), model: gemini.model() } });
 });
 
 app.put('/api/admin/data', requireAdmin, async (req, res) => {
@@ -296,6 +321,7 @@ store
   .then(() => {
     if (!ADMIN_PASSWORD) console.warn('[admin] ADMIN_PASSWORD absent : le dashboard est désactivé.');
     console.log(`[e-mail] service : ${mailer.provider()}`);
+    console.log(`[chat] ${gemini.enabled() ? `Gemini actif (${gemini.model()})` : 'Gemini non configuré : réponses toutes prêtes uniquement'}`);
     console.log(`[sms] ${sms.enabled() ? 'actif (Brevo)' : 'non configuré : les SMS sont affichés dans la console'}`);
     app.listen(PORT, () => console.log(`Miabé Colis en ligne sur http://localhost:${PORT}`));
   })

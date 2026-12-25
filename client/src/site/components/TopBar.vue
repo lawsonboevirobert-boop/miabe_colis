@@ -7,7 +7,7 @@ const links = [
   ['#tarifs', 'Tarifs'],
   ['#departs', 'Départs'],
   ['#agence', "L'agence"],
-  ['#retrait', 'Retrait à Lomé'],
+  ['#retrait', 'Points de retrait'],
   ['#avis', 'Avis'],
   ['#reglement', 'Règlement'],
 ];

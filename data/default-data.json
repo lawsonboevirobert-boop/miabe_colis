@@ -23,13 +23,20 @@
     }
   },
   "social": {
-    "instagram": "https://www.instagram.com/miabecolis",
-    "tiktok": "https://www.tiktok.com/@miabecolis"
+    "instagram": "https://www.instagram.com/miabe_colis/",
+    "tiktok": "https://www.tiktok.com/@expedition_decolis"
   },
   "pickup": {
     "title": "Point de retrait à Lomé",
     "address": "En face du CEG Tokoin Wuiti, Lomé, Togo",
     "mapQuery": "CEG Tokoin Wuiti, Lomé, Togo",
+    "hours": "",
+    "details": "Munissez-vous d'une pièce d'identité et de votre numéro de colis pour le retrait."
+  },
+  "pickupFrance": {
+    "title": "Point de retrait en France",
+    "address": "7 rue Henri Say, Asnières-sur-Seine",
+    "mapQuery": "7 rue Henri Say, Asnières-sur-Seine, France",
     "hours": "",
     "details": "Munissez-vous d'une pièce d'identité et de votre numéro de colis pour le retrait."
   },
@@ -60,6 +67,7 @@
     { "question": "Quels sont vos tarifs ?", "keywords": "prix, tarif, tarifs, combien, coût, cout, kilo, kg", "answer": "Nos tarifs sont affichés dans la section Tarifs du site. Pour un devis précis, laissez-nous un message ou écrivez-nous sur WhatsApp." },
     { "question": "Quels sont les délais ?", "keywords": "délai, delai, temps, durée, duree, combien de temps, arrive", "answer": "Le délai dépend de la date du prochain départ. Consultez les prochains départs ou demandez-nous directement." },
     { "question": "Où récupérer mon colis à Lomé ?", "keywords": "retrait, récupérer, recuperer, adresse, lomé, lome, où, ou se trouve, agence, tokoin, wuiti, ceg", "answer": "Notre point de retrait est en face du CEG Tokoin Wuiti, à Lomé. La section « Point de retrait » du site donne la carte et l'itinéraire." },
+    { "question": "Où récupérer mon colis en France ?", "keywords": "france, paris, asnieres, asnières, henri say, retrait en france", "answer": "En France, le point de retrait est au 7 rue Henri Say, à Asnières-sur-Seine. La section « Point de retrait » du site donne la carte et l'itinéraire." },
     { "question": "Qu'est-ce qui est interdit ?", "keywords": "interdit, interdits, autorisé, autorise, règlement, reglement, conditions", "answer": "Consultez notre règlement sur le site : les produits dangereux, l'argent liquide et les articles interdits par la douane ne sont pas acceptés." }
   ],
   "reviews": [],

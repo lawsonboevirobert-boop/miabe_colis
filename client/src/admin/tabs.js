@@ -2,7 +2,7 @@
 // Un champ : [chemin dans les données, libellé, type, options, pleine largeur].
 import { ROUTES } from '../shared/format.js';
 
-export const EDITABLE = ['brand', 'contacts', 'social', 'pickup', 'video', 'tarifs', 'departures', 'steps', 'rules', 'faq'];
+export const EDITABLE = ['brand', 'contacts', 'social', 'pickup', 'pickupFrance', 'video', 'tarifs', 'departures', 'steps', 'rules', 'faq'];
 
 const team = (key, country, example, addressLabel) => [
   [`contacts.${key}.name`, `Nom du collaborateur (ex : ${country})`],
@@ -11,6 +11,14 @@ const team = (key, country, example, addressLabel) => [
   [`contacts.${key}.phone2`, 'Numéro du deuxième collaborateur'],
   [`contacts.${key}.address`, addressLabel],
   [`contacts.${key}.hours`, 'Horaires'],
+];
+
+const pickupFields = (key, gps) => [
+  [`${key}.title`, 'Titre'],
+  [`${key}.address`, 'Adresse affichée'],
+  [`${key}.mapQuery`, `Position sur la carte : adresse précise ou coordonnées GPS (ex : ${gps})`],
+  [`${key}.hours`, 'Horaires'],
+  [`${key}.details`, 'Informations utiles', 'textarea'],
 ];
 
 export const TABS = [
@@ -35,19 +43,18 @@ export const TABS = [
   },
   {
     id: 'pickup',
-    label: 'Retrait à Lomé',
+    label: 'Points de retrait',
     type: 'form',
     groups: [
       {
-        title: 'Point de retrait',
-        help: "Astuce : dans Google Maps, faites un clic droit sur l'agence et copiez les coordonnées GPS.",
-        fields: [
-          ['pickup.title', 'Titre'],
-          ['pickup.address', 'Adresse affichée'],
-          ['pickup.mapQuery', 'Position sur la carte : adresse précise ou coordonnées GPS (ex : 6.1319, 1.2228)'],
-          ['pickup.hours', 'Horaires'],
-          ['pickup.details', 'Informations utiles', 'textarea'],
-        ],
+        title: 'Retrait à Lomé',
+        help: "Pour les colis envoyés depuis la France. Astuce : dans Google Maps, faites un clic droit sur l'agence et copiez les coordonnées GPS.",
+        fields: pickupFields('pickup', '6.1319, 1.2228'),
+      },
+      {
+        title: 'Retrait en France',
+        help: 'Pour les colis envoyés depuis le Togo.',
+        fields: pickupFields('pickupFrance', '48.9100, 2.2850'),
       },
     ],
   },
@@ -118,5 +125,5 @@ export const TABS = [
   },
   { id: 'reviews', label: 'Avis', type: 'reviews' },
   { id: 'messages', label: 'Messages', type: 'messages' },
-  { id: 'notifications', label: 'E-mails et SMS', type: 'notifications' },
+  { id: 'notifications', label: 'E-mails, SMS et chat', type: 'notifications' },
 ];

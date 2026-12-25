@@ -2,11 +2,11 @@
 
 Site d'envoi de colis entre Paris et Lomé, par avion.
 
-Le site public présente les tarifs, les prochains départs, la vidéo de l'agence, le point de retrait à Lomé (carte et itinéraire), les avis clients, le règlement et les liens Instagram et TikTok.
+Le site public présente les tarifs, les prochains départs, la vidéo de l'agence, les points de retrait à Lomé et à Asnières-sur-Seine (carte et itinéraire), les avis clients, le règlement et les liens Instagram et TikTok.
 
 Le client indique d'où il envoie son colis. Depuis la France, le site lui donne le numéro de l'équipe France ; depuis le Togo, celui de l'équipe Togo.
 
-Le chatbot demande d'abord d'où part le colis, puis donne le nom et le numéro du bon collaborateur : M. Serge pour un envoi depuis la France, M. Spero ou M. Steeve depuis le Togo. Il répond aux questions fréquentes (tarifs, départs, retrait, règlement). Quand le client laisse un message, les collaborateurs du pays de départ le reçoivent par SMS, l'équipe par e-mail, et le client reçoit une confirmation par SMS ou par e-mail avec le numéro de son collaborateur. Les noms et numéros se changent dans le dashboard, onglet « Général ».
+Le chatbot demande d'abord d'où part le colis, puis donne le nom et le numéro du bon collaborateur : M. Serge pour un envoi depuis la France, M. Spero ou M. Steeve depuis le Togo. Il répond aux questions fréquentes (tarifs, départs, retrait, règlement). Avec une clé Gemini, il répond aussi aux questions libres, à partir des informations du site. Quand le client laisse un message, les collaborateurs du pays de départ le reçoivent par SMS, l'équipe par e-mail, et le client reçoit une confirmation par SMS ou par e-mail avec le numéro de son collaborateur. Les noms et numéros se changent dans le dashboard, onglet « Général ».
 
 Le dashboard (`/admin`) sert à modifier les contenus, valider les avis et lire les messages du chatbot.
 
@@ -66,7 +66,14 @@ Sur l'offre gratuite de Render, le serveur redémarre souvent et efface ses fich
 
 Les SMS aux clients ne partent que vers des numéros français (+33) ou togolais (+228), et `SMS_DAILY_LIMIT` (50 par défaut) plafonne le nombre de SMS par jour.
 
-### 4. Le déploiement
+### 4. Les réponses du chat avec Gemini (facultatif)
+
+1. Créez une clé sur https://aistudio.google.com/apikey avec un compte Google.
+2. Ajoutez-la dans les variables de Render sous le nom `GEMINI_API_KEY`.
+
+Le chat envoie alors les questions libres des clients à Gemini, avec les informations du site (tarifs, départs, collaborateurs, points de retrait, règlement, questions fréquentes) et la consigne de ne rien inventer. Le modèle par défaut est `gemini-flash-lite-latest`, rapide et économique ; s'il est saturé, le serveur essaie `gemini-flash-latest`. `GEMINI_DAILY_LIMIT` (300 par défaut) plafonne le nombre de questions par jour. Sans clé, le chat garde ses réponses toutes prêtes.
+
+### 5. Le déploiement
 
 1. Mettez ce dossier sur un dépôt GitHub (sans le fichier `.env`, déjà exclu par `.gitignore`).
 2. Sur https://render.com : « New » → « Blueprint » → choisissez le dépôt. Render lit `render.yaml`.
@@ -80,6 +87,7 @@ Les SMS aux clients ne partent que vers des numéros français (+33) ou togolais
 | `MAIL_FROM` | adresse e-mail Miabé Colis (expéditeur validé dans Brevo) |
 | `MAIL_TO` | adresse qui reçoit les messages des clients (peut être la même) |
 | `SMS_SENDER` | nom d'expéditeur des SMS, ex. `MiabeColis` (laisser vide pour couper les SMS) |
+| `GEMINI_API_KEY` | clé Gemini pour les réponses du chat (facultatif) |
 
 4. Après le déploiement, ouvrez `https://<votre-service>.onrender.com/admin`, puis l'onglet « E-mails » → « Envoyer un e-mail de test ».
 
@@ -96,13 +104,12 @@ Pensez ensuite à mettre l'adresse dans le dashboard (onglet « Général ») et
 
 ## Ce qu'il reste à compléter dans le dashboard
 
-Les numéros de téléphone, l'adresse de Lomé (en face du CEG Tokoin Wuiti) et le tarif avion (10 €/kg) viennent de l'affiche Miabé Colis. Le point de dépôt en France est au 7 rue Henri Say, à Asnières-sur-Seine. Il manque encore :
+Les numéros de téléphone, l'adresse de Lomé (en face du CEG Tokoin Wuiti) et le tarif avion (10 €/kg) viennent de l'affiche Miabé Colis. En France, le dépôt et le retrait se font au 7 rue Henri Say, à Asnières-sur-Seine. Il manque encore :
 
 - les numéros définitifs des collaborateurs (ceux de M. Serge, M. Spero et M. Steeve sont provisoires) ;
 - les vrais horaires d'ouverture, en France et à Lomé ;
 - la position GPS exacte du point de retrait à Lomé ;
 - les prochaines dates de départ ;
-- les liens exacts des comptes Instagram et TikTok ;
 - le règlement, à relire : c'est un modèle de départ.
 
 ## Organisation des fichiers
@@ -112,6 +119,7 @@ server.js                   serveur Express et API
 lib/store.js                enregistrement des données (MongoDB ou fichier local)
 lib/mailer.js               envoi des e-mails (Brevo ou SMTP)
 lib/sms.js                  envoi des SMS (Brevo)
+lib/gemini.js               réponses du chat aux questions libres (Gemini)
 data/default-data.json      contenu de départ
 client/index.html           page du site public
 client/admin/index.html     page du dashboard

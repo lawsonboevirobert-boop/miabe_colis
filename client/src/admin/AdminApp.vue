@@ -324,6 +324,20 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', beforeUnload));
               leur nom et leur numéro s'il a laissé son téléphone. Réglages : <code>BREVO_API_KEY</code>, <code>SMS_SENDER</code>, <code>SMS_DAILY_LIMIT</code>.
             </p>
           </section>
+          <section class="box">
+            <h2>Réponses du chat avec Gemini</h2>
+            <dl class="kv">
+              <dt>Service</dt>
+              <dd><span class="status" :class="state.gemini?.enabled ? 'ok' : 'ko'">{{ state.gemini?.enabled ? 'Gemini actif' : 'Non configuré' }}</span></dd>
+              <dt>Modèle</dt>
+              <dd>{{ state.gemini?.model || '-' }}</dd>
+            </dl>
+            <p class="help">
+              Avec une clé Gemini, le chat répond aux questions libres des clients à partir des informations du site (tarifs, départs, collaborateurs,
+              retrait, règlement, questions fréquentes). Gardez ces informations à jour : c'est sur elles qu'il s'appuie. Réglages :
+              <code>GEMINI_API_KEY</code>, <code>GEMINI_MODEL</code>, <code>GEMINI_DAILY_LIMIT</code>.
+            </p>
+          </section>
         </template>
       </div>
     </main>

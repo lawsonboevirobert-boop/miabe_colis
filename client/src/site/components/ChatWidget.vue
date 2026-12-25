@@ -1,6 +1,7 @@
 <script setup>
-// Chat du site : répond aux questions fréquentes, oriente le client vers le
-// collaborateur de son pays de départ et transmet sa demande (SMS + e-mail).
+// Chat du site : répond aux questions (réponses toutes prêtes, ou Gemini si une clé est
+// configurée sur le serveur), oriente le client vers le collaborateur de son pays de départ
+// et transmet sa demande (SMS + e-mail).
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { brandName, setDirection, site, team, waMessage } from '../store.js';
 import { routeLabel, waLink, who } from '../../shared/format.js';
@@ -14,14 +15,21 @@ const question = ref('');
 let started = false;
 let lastQuestion = '';
 let uid = 0;
+const history = []; // derniers échanges envoyés à Gemini pour garder le fil
 
 const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const isExternal = (href) => /^https?:/.test(href);
 
-async function push(entry) {
-  entries.value.push({ id: ++uid, ...entry });
+async function scrollDown() {
   await nextTick();
   if (body.value) body.value.scrollTop = body.value.scrollHeight;
+}
+
+async function push(entry) {
+  entries.value.push({ id: ++uid, ...entry });
+  const added = entries.value[entries.value.length - 1];
+  await scrollDown();
+  return added;
 }
 const say = (text, from = 'bot') => push({ type: 'bubble', from, text });
 const chips = (items) => push({ type: 'chips', items });
@@ -43,7 +51,7 @@ function menu() {
   chips([
     { label: 'Tarifs', run: tarifs },
     { label: 'Prochains départs', run: departures },
-    { label: 'Retrait à Lomé', run: pickup },
+    { label: 'Point de retrait', run: () => pickup() },
     { label: 'Règlement', run: rules },
     { label: '✉️ Laisser un message', run: () => messageForm() },
     ...whatsappChips(),
@@ -85,8 +93,11 @@ function departures() {
   chips([{ label: 'Voir tous les départs', href: '#departs' }, ...whatsappChips(), { label: 'Autre question', run: menu }]);
 }
 
-function pickup() {
-  const p = site.data.pickup;
+// Point de retrait du pays d'arrivée, sauf si la question nomme Lomé ou la France.
+function pickup(text = '') {
+  const q = norm(text);
+  const france = /(asnieres|henri say|france|paris)/.test(q) ? true : /(lome|togo)/.test(q) ? false : site.direction === 'tg-fr';
+  const p = france && site.data.pickupFrance ? site.data.pickupFrance : site.data.pickup;
   say(`${p.title} :\n` + [p.address, p.hours, p.details].filter(Boolean).join('\n'));
   chips([
     { label: '📍 Itinéraire', href: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.mapQuery || p.address)}` },
@@ -104,7 +115,7 @@ function answer(text) {
   const q = norm(text);
   if (/(tarif|prix|combien|cout|devis|kilo|\bkg\b)/.test(q)) return tarifs();
   if (/(depart|date|prochain|quand)/.test(q)) return departures();
-  if (/(retrait|recuperer|lome|adresse|agence|ou etes)/.test(q)) return pickup();
+  if (/(retrait|recuperer|lome|asnieres|henri say|adresse|agence|ou etes)/.test(q)) return pickup(text);
   if (/(whatsapp|telephone|appeler|numero|contact|sms|serge|spero|steeve)/.test(q)) {
     guide();
     return chips([...whatsappChips(), { label: '✉️ Laisser un message', run: () => messageForm() }]);
@@ -129,6 +140,28 @@ function answer(text) {
   }
   say("Je n'ai pas la réponse à cette question. Laissez-nous un message : votre collaborateur le reçoit par SMS et vous recontacte.");
   chips([{ label: '✉️ Laisser un message', run: () => messageForm() }, ...whatsappChips()]);
+}
+
+// Question libre : réponse de Gemini à partir des informations du site.
+// En cas d'échec, le chat revient aux réponses toutes prêtes.
+async function smartAnswer(text) {
+  const bubble = await say('…');
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ question: text, direction: site.direction, history: history.slice(-6) }),
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error);
+    bubble.text = json.answer;
+    history.push({ from: 'user', text }, { from: 'bot', text: json.answer });
+    await scrollDown();
+    chips([{ label: '✉️ Laisser un message', run: () => messageForm() }, ...whatsappChips(), { label: 'Autre question', run: menu }]);
+  } catch {
+    entries.value = entries.value.filter((e) => e.id !== bubble.id);
+    answer(text);
+  }
 }
 
 function messageForm(prefill) {
@@ -165,7 +198,8 @@ function ask() {
   question.value = '';
   say(text, 'user');
   lastQuestion = text;
-  answer(text);
+  if (site.data.smartChat) smartAnswer(text);
+  else answer(text);
 }
 
 const onKey = (e) => {
