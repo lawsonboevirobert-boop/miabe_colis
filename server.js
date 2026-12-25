@@ -11,7 +11,12 @@ const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(express.json({ limit: '1mb' }));
-app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
+// Site compilé par Vite (npm run build) : pages Vue, images et vidéo.
+const DIST = path.join(__dirname, 'dist');
+if (!require('fs').existsSync(path.join(DIST, 'index.html'))) {
+  console.warn('[site] dossier dist absent : lancez « npm run build » (ou « npm run dev » pour développer).');
+}
+app.use(express.static(DIST, { extensions: ['html'] }));
 
 const PORT = process.env.PORT || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';

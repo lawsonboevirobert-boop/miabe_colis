@@ -12,16 +12,27 @@ Le dashboard (`/admin`) sert à modifier les contenus, valider les avis et lire 
 
 ## Lancer le site sur votre ordinateur
 
-Il faut [Node.js](https://nodejs.org) 20 ou plus.
+Le site public et le dashboard sont écrits en [Vue.js](https://vuejs.org) 3 et compilés avec [Vite](https://vite.dev). Le serveur Express fournit l'API (`/api`) et sert le site compilé. Il faut [Node.js](https://nodejs.org) 22 ou plus.
 
 ```powershell
 npm install
 copy .env.example .env
 ```
 
-Ouvrez `.env`, choisissez un `ADMIN_PASSWORD`, puis :
+Ouvrez `.env` et choisissez un `ADMIN_PASSWORD`.
+
+Pour travailler sur le site (rechargement automatique à chaque modification) :
 
 ```powershell
+npm run dev
+```
+
+Site : http://localhost:5173. Dashboard : http://localhost:5173/admin/.
+
+Pour lancer la version compilée, comme en ligne :
+
+```powershell
+npm run build
 npm start
 ```
 
@@ -97,13 +108,19 @@ Les numéros de téléphone, l'adresse de Lomé (en face du CEG Tokoin Wuiti) et
 ## Organisation des fichiers
 
 ```
-server.js              serveur et API
-lib/store.js           enregistrement des données (MongoDB ou fichier local)
-lib/mailer.js          envoi des e-mails (Brevo ou SMTP)
-lib/sms.js             envoi des SMS (Brevo)
-data/default-data.json contenu de départ
-public/                site public (HTML, CSS, JS)
-public/admin/          dashboard
-render.yaml            configuration Render
-.env.example           modèle des clés et réglages
+server.js                   serveur Express et API
+lib/store.js                enregistrement des données (MongoDB ou fichier local)
+lib/mailer.js               envoi des e-mails (Brevo ou SMTP)
+lib/sms.js                  envoi des SMS (Brevo)
+data/default-data.json      contenu de départ
+client/index.html           page du site public
+client/admin/index.html     page du dashboard
+client/src/site/            site public en Vue (App.vue, components/, store.js)
+client/src/admin/           dashboard en Vue (AdminApp.vue, tabs.js)
+client/src/shared/          fonctions communes
+client/src/styles/          feuilles de style
+client/public/              logo, favicon et vidéo de l'agence
+vite.config.mjs             configuration Vite (dist/ en sortie)
+render.yaml                 configuration Render
+.env.example                modèle des clés et réglages
 ```
