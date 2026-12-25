@@ -47,8 +47,9 @@ async function submit() {
 <template>
   <section class="section section-alt" id="avis">
     <div class="container">
-      <div class="reviews-head">
+      <div v-reveal class="reviews-head">
         <div>
+          <p class="eyebrow">Ils nous ont confié leurs colis</p>
           <h2 class="section-title">Avis de nos clients</h2>
           <p class="section-sub">{{ summary }}</p>
         </div>

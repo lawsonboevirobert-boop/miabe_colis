@@ -25,7 +25,8 @@ const departures = computed(() =>
 
 <template>
   <section class="section" id="departs">
-    <div class="container">
+    <div v-reveal class="container narrow">
+      <p class="eyebrow">Calendrier</p>
       <h2 class="section-title">Prochains départs</h2>
       <div class="departures">
         <article v-for="(x, i) in departures" :key="i" class="departure">

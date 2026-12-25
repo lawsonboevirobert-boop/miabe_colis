@@ -316,16 +316,22 @@ function onSent(id, { name, json }) {
 
 /* ---------- Ouverture et saisie ---------- */
 
-async function openChat() {
+// mode « price » : ouvert depuis un bouton « Calculer mon prix », le chat passe directement au tarif.
+async function openChat(mode) {
   open.value = true;
   if (!started) {
     started = true;
-    say(assistant.value.welcome || `Bonjour et bienvenue chez ${brandName.value} 😊 Votre colis part de France ou du Togo ?`);
-    askDirection();
+    if (mode === 'price') say(`Bonjour 😊 Pour un envoi ${routeLabel(site.direction)} :`);
+    else {
+      say(assistant.value.welcome || `Bonjour et bienvenue chez ${brandName.value} 😊 Votre colis part de France ou du Togo ?`);
+      askDirection();
+    }
   }
+  if (mode === 'price') tarifs();
   await nextTick();
   field.value?.focus();
 }
+const onOpenRequest = (e) => openChat(e.detail);
 
 const close = () => (open.value = false);
 
@@ -354,12 +360,18 @@ async function ask() {
 const onKey = (e) => {
   if (e.key === 'Escape' && open.value) close();
 };
-onMounted(() => document.addEventListener('keydown', onKey));
-onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
+onMounted(() => {
+  document.addEventListener('keydown', onKey);
+  window.addEventListener('miabe:chat', onOpenRequest);
+});
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', onKey);
+  window.removeEventListener('miabe:chat', onOpenRequest);
+});
 </script>
 
 <template>
-  <button v-show="!open" class="chat-toggle" aria-label="Ouvrir le chat" :aria-expanded="String(open)" @click="openChat">
+  <button v-show="!open" class="chat-toggle" aria-label="Ouvrir le chat" :aria-expanded="String(open)" @click="openChat()">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2Z" /></svg>
     <span>Une question ?</span>
   </button>

@@ -34,7 +34,7 @@ const tiktok = computed(() => safeUrl(site.data.social.tiktok));
 
 <template>
   <section class="section section-dark" id="agence">
-    <div class="container video-grid">
+    <div v-reveal class="container video-grid">
       <div>
         <p class="eyebrow eyebrow-light">Notre agence</p>
         <h2 class="section-title light">{{ site.data.video.title }}</h2>

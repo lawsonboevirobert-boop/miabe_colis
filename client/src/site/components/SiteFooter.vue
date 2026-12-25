@@ -13,8 +13,8 @@ const year = new Date().getFullYear();
   <footer class="footer">
     <div class="container footer-inner">
       <div>
-        <strong>{{ brandName }}</strong>
-        <p class="footer-muted">Envoi de colis France ⇄ Togo</p>
+        <p class="footer-brand">{{ brandName }}</p>
+        <p class="footer-muted">Envoi de colis par avion entre Paris et Lomé</p>
       </div>
       <div class="footer-links">
         <a v-if="email" :href="`mailto:${email}`">{{ email }}</a>

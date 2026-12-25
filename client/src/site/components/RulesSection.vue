@@ -4,8 +4,9 @@ import { site } from '../store.js';
 
 <template>
   <section class="section" id="reglement">
-    <div class="container narrow">
-      <h2 class="section-title">Règlement & conditions</h2>
+    <div v-reveal class="container narrow">
+      <p class="eyebrow">À lire avant l'envoi</p>
+      <h2 class="section-title">Règlement et conditions</h2>
       <div class="rules">
         <details v-for="(rule, i) in site.data.rules" :key="i" :open="i === 0">
           <summary>{{ rule.title }}</summary>

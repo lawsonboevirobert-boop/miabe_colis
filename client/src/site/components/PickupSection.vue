@@ -25,8 +25,9 @@ const directions = computed(() => `https://www.google.com/maps/dir/?api=1&destin
 
 <template>
   <section class="section" id="retrait">
-    <div class="container pickup-grid">
+    <div v-reveal class="container pickup-grid">
       <div>
+        <p class="eyebrow">Asnières-sur-Seine et Lomé</p>
         <h2 class="section-title">Points de dépôt et de retrait</h2>
         <div v-if="site.data.pickupFrance" class="seg pickup-switch" role="radiogroup" aria-label="Lieu">
           <button class="seg-btn" role="radio" :aria-checked="String(place === 'france')" @click="place = 'france'">🇫🇷 Asnières-sur-Seine</button>
